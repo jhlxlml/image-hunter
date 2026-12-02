@@ -230,6 +230,11 @@
 
   /* ---------------------------- 消息处理 ---------------------------- */
 
+  let lastContextTarget = null;
+  document.addEventListener('contextmenu', (e) => {
+    lastContextTarget = e.target;
+  }, true);
+
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (!msg || !msg.type) return undefined;
 
@@ -271,6 +276,19 @@
       case MSG.SAVE_BY_SRC:
         saveBySrc((msg.payload && msg.payload.srcUrl) || '')
           .then((r) => sendResponse(r), (e) => sendResponse({ ok: false, error: String((e && e.message) || e) }));
+        return true;
+
+      case MSG.SCAN_AREA:
+        if (isBlocked()) { sendResponse({ ok: false, error: 'blocked' }); return true; }
+        IH.Scanner.scanArea(lastContextTarget).then(
+          (list) => sendResponse({
+            ok: true,
+            images: list.map((c) => IH.Scanner.toWire(c)),
+            pageUrl: location.href,
+            title: document.title
+          }),
+          (e) => sendResponse({ ok: false, error: String((e && e.message) || e) })
+        );
         return true;
 
       case MSG.SAVE_HOVERED:

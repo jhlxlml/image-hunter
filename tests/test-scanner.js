@@ -717,6 +717,26 @@ function check(cond, label, extra) {
   check(svgResolved && /^data:image\/svg\+xml/i.test(svgResolved.url) && decodeURIComponent(svgResolved.url).includes('test-sym'),
     'resolveForElement 正确序列化小写 <svg> 并内联 <use> 引用的 symbol');
 
+  // 区域嗅探（scanArea）仅采集目标容器内的图片
+  const areaPost = window.document.createElement('article');
+  const areaImg1 = window.document.createElement('img');
+  areaImg1.src = 'https://cdn.example.com/area-post-1.jpg';
+  const areaImg2 = window.document.createElement('img');
+  areaImg2.src = 'https://cdn.example.com/area-post-2.png';
+  areaPost.appendChild(areaImg1);
+  areaPost.appendChild(areaImg2);
+  const outsideImg = window.document.createElement('img');
+  outsideImg.src = 'https://cdn.example.com/outside-post.jpg';
+  window.document.body.appendChild(areaPost);
+  window.document.body.appendChild(outsideImg);
+
+  const areaRes = await IH.Scanner.scanArea(areaImg1, { scanBackground: false, restoreOriginal: false });
+  const areaUrls = new Set(areaRes.map((c) => c.url));
+  check(areaUrls.has('https://cdn.example.com/area-post-1.jpg') && areaUrls.has('https://cdn.example.com/area-post-2.png'),
+    'scanArea 采集所属容器内的全部图片');
+  check(!areaUrls.has('https://cdn.example.com/outside-post.jpg'),
+    'scanArea 不包含容器外的图片');
+
   console.log('\n通过 ' + pass + ' 项，失败 ' + fail + ' 项');
   process.exit(fail ? 1 : 0);
 })().catch((e) => {

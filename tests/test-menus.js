@@ -149,13 +149,14 @@ vm.runInContext(fs.readFileSync(path.join(BASE, 'background.js'), 'utf8'), ctx);
 
   check(stats.removeAll === 1,
     '并发触发下 removeAll 只执行 1 次（Promise 缓存生效）', '实际 ' + stats.removeAll + ' 次');
-  check(stats.create === 2,
-    '只创建了 2 个菜单项（而非 4 个）', '实际 ' + stats.create + ' 次');
+  check(stats.create === 3,
+    '只创建了 3 个菜单项（而非 6 个）', '实际 ' + stats.create + ' 次');
   check(stats.duplicateErrors === 0,
     '未发生任何 duplicate id 错误', '实际 ' + stats.duplicateErrors + ' 次');
-  check(existingMenus.size === 2, '最终存在 2 个菜单项');
+  check(existingMenus.size === 3, '最终存在 3 个菜单项');
   check(existingMenus.has('ih-save-image'), '菜单 ih-save-image 已创建');
   check(existingMenus.has('ih-open-gallery'), '菜单 ih-open-gallery 已创建');
+  check(existingMenus.has('ih-scan-area'), '菜单 ih-scan-area 已创建');
   check(chrome.runtime.lastError === undefined, '结束时 lastError 已被清理（不会有 Unchecked 告警）');
 
   console.log('\n=== 3. 连续多次调用仍然幂等 ===');

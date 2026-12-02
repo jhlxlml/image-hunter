@@ -544,8 +544,8 @@ const clickLightbox = (target, act) => target.evaluate((a) => {
       check(!!m, '网页里能打开灯箱（否则下面的尺寸断言无从谈起）');
       if (m) {
         const boxes = m.btns.map((b) => b.box);
-        check(boxes.length === 6 && boxes.every((s) => s === '32x32'),
-          '顶栏 6 个按钮全是 32×32（不是被 padding 撑成 40×32）', boxes.join(' '));
+        check(boxes.length === 7 && boxes.every((s) => s === '32x32'),
+          '顶栏 7 个按钮全是 32×32（不是被 padding 撑成 40×32）', boxes.join(' '));
 
         const icons = m.btns.map((b) => b.icon);
         check(icons.length > 0 && icons.every((s) => s === '16x16'),

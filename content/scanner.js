@@ -355,7 +355,7 @@
 
   function collectBackgrounds(push, opts) {
     const maxEl = opts.maxElements || BG_ELEMENT_LIMIT;
-    const roots = [document.body].concat(opts.shadowRoots || []).filter(Boolean);
+    const roots = opts.rootEl ? [opts.rootEl] : [document.body].concat(opts.shadowRoots || []).filter(Boolean);
     let total = 0;
     let scanned = 0;
 
@@ -1325,9 +1325,61 @@
    * 导出
    * ==================================================================== */
 
+  function findAreaContainer(node) {
+    let el = node && node.nodeType === 1 ? node : (node && node.parentElement);
+    let best = null;
+    for (let d = 0; d < 8 && el && el !== document.body && el !== document.documentElement; d++) {
+      const imgs = el.querySelectorAll ? el.querySelectorAll('img, picture, video[poster], canvas').length : 0;
+      if (imgs >= 2) {
+        best = el;
+        if (/^(ARTICLE|SECTION|MAIN)$/i.test(el.tagName) || el.getAttribute('role') === 'article') return el;
+        if (imgs >= 4) return el;
+      }
+      el = el.parentElement;
+    }
+    return best || (node && node.nodeType === 1 ? node : null) || document.body || document.documentElement;
+  }
+
+  async function scanArea(node, overrides) {
+    const settings = Object.assign({}, IH.Store.getSettings(), overrides || {});
+    const container = findAreaContainer(node);
+    const { map, push } = createCollector();
+    if (container && container.querySelectorAll) {
+      const imgs = container.querySelectorAll('img');
+      for (let i = 0; i < imgs.length; i++) collectFromImg(imgs[i], push);
+      if (settings.scanBackground) {
+        collectBackgrounds(push, {
+          scanPseudo: settings.scanPseudo !== false,
+          shadowRoots: [],
+          rootEl: container
+        });
+      }
+      if (settings.scanPoster) {
+        const vids = container.querySelectorAll('video[poster]');
+        for (const v of vids) {
+          const poster = v.getAttribute('poster');
+          if (poster) push(poster, { source: 'poster', element: v });
+        }
+      }
+      if (settings.scanCanvas) {
+        const cvs = container.querySelectorAll('canvas');
+        for (const cv of cvs) {
+          const w = cv.width | 0, h = cv.height | 0;
+          if (w < 32 || h < 32 || w * h < 4096) continue;
+          try {
+            const dataUrl = cv.toDataURL('image/png');
+            if (dataUrl && dataUrl.length >= 64) push(dataUrl, { source: 'canvas', element: cv, width: w, height: h });
+          } catch (e) { /* ignore */ }
+        }
+      }
+    }
+    return finishList(Array.from(map.values()), { bgElements: 0, bgScanned: 0, bgTruncated: false }, settings);
+  }
+
   IH.Scanner = {
     scan,
     deepScan,
+    scanArea,
     collectAll,
     resolveForElement,
     findSaveTarget,

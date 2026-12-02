@@ -511,6 +511,12 @@ console.log('\n--- 现代 CDN 还原规则（Next.js / Cloudflare / Twitter / �
   ]);
   eq(zipBytes[0] === 0x50 && zipBytes[1] === 0x4b && zipBytes[2] === 0x03 && zipBytes[3] === 0x04, true, 'Zip.build 生成合法 PK 本地文件头');
   eq(zipBytes.includes(0x06) && zipBytes[zipBytes.length - 22] === 0x50 && zipBytes[zipBytes.length - 21] === 0x4b, true, 'Zip.build 生成合法 EOCD 尾记录');
+
+  eq(U.replaceExt('photo.webp', 'png'), 'photo.png', 'replaceExt 替换扩展名');
+  eq(U.replaceExt('folder/pic', 'jpg'), 'folder/pic.jpg', 'replaceExt 无扩展名时追加');
+  const dummyBlob = { type: 'image/webp' };
+  eq(typeof U.convertWebpAvifBlob, 'function', 'convertWebpAvifBlob 已导出');
+  eq(typeof U.convertWebpAvifBlob(dummyBlob, 'keep').then, 'function', 'convertWebpAvifBlob 返回 Promise');
 }
 
 console.log('\n通过 ' + pass + ' 项，失败 ' + fail + ' 项');

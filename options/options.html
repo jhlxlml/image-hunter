@@ -282,6 +282,19 @@
         </div>
         <div class="row">
           <div class="label">
+            <b data-i18n="opt.dlConvertFormat">WebP / AVIF 格式转换</b>
+            <span data-i18n="opt.dlConvertFormatHint">保存 WebP 或 AVIF 图片时自动转为兼容性更好的 PNG 或 JPG 格式</span>
+          </div>
+          <div class="control">
+            <select class="sel" data-key="convertFormat">
+              <option value="keep" data-i18n="opt.dlConvertKeep">保持原格式</option>
+              <option value="png" data-i18n="opt.dlConvertPng">转为 PNG</option>
+              <option value="jpg" data-i18n="opt.dlConvertJpg">转为 JPG</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label">
             <b data-i18n="opt.dlTemplate">文件名模板</b>
             <span data-i18n-html="opt.dlTemplateHint">可用变量：{name} 原文件名 · {ext} 扩展名 · {index} 序号 · {host} 站点 · {w} {h} 尺寸 · {date} 日期。模板里写 <code>/</code> 也会当成子目录</span>
           </div>
@@ -302,6 +315,7 @@
             <input type="text" data-key="subfolder" data-i18n-ph="opt.dlSubfolderPh" placeholder="留空 = 下载目录根">
           </div>
         </div>
+        <div class="inline-note template-preview" id="templatePreview"></div>
         <div class="row">
           <div class="label">
             <b data-i18n="opt.dlBatchPrefix">批量下载加序号前缀</b>

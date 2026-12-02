@@ -533,6 +533,12 @@ const MENU_DEFS = [
     titleKey: 'ctxOpenGallery',
     titleFallback: '打开图片库（嗅探本页图片）',
     contexts: ['page', 'link', 'selection', 'video']
+  },
+  {
+    id: 'ih-scan-area',
+    titleKey: 'ctxScanArea',
+    titleFallback: '嗅探此区域内的图片',
+    contexts: ['all']
   }
 ];
 
@@ -594,6 +600,28 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === 'ih-open-gallery') {
     await ensureInjected(tab.id);
     chrome.tabs.sendMessage(tab.id, { type: MSG.OPEN_PANEL }, { frameId: 0 }).catch(() => {});
+    return;
+  }
+
+  if (info.menuItemId === 'ih-scan-area') {
+    await ensureInjected(tab.id);
+    try {
+      const res = await chrome.tabs.sendMessage(tab.id, { type: MSG.SCAN_AREA }, { frameId: info.frameId || 0 });
+      if (res && res.ok && Array.isArray(res.images)) {
+        const result = {
+          ok: true,
+          images: res.images,
+          title: res.title || tab.title || '',
+          pageUrl: res.pageUrl || tab.url || '',
+          frameCount: 1,
+          found: res.images.length,
+          truncated: false
+        };
+        await ensurePreviewRefererRules(result.images, result.pageUrl);
+        if (tab.url) putCachedScan(tab.id, tab.url, result);
+        await openGalleryTab(tab.id);
+      }
+    } catch (e) { /* 忽略无法连接 */ }
   }
 });
 

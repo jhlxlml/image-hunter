@@ -939,6 +939,54 @@
     });
   }
 
+  /** 替换文件名（可带路径）的扩展名 */
+  function replaceExt(filename, newExt) {
+    const cleanExt = String(newExt || '').replace(/^\.+/, '').toLowerCase();
+    if (!cleanExt) return filename;
+    const s = String(filename || 'image');
+    const slash = s.lastIndexOf('/');
+    const dir = slash >= 0 ? s.slice(0, slash + 1) : '';
+    const base = slash >= 0 ? s.slice(slash + 1) : s;
+    const dot = base.lastIndexOf('.');
+    const stem = dot > 0 ? base.slice(0, dot) : base;
+    return dir + stem + '.' + cleanExt;
+  }
+
+  /**
+   * 在支持 OffscreenCanvas + createImageBitmap 的环境中，
+   * 将 WebP / AVIF 图片 Blob 转码为 PNG 或 JPG。
+   */
+  async function convertWebpAvifBlob(blob, targetFmt) {
+    const fmt = targetFmt === 'png' ? 'png' : (targetFmt === 'jpg' ? 'jpg' : 'keep');
+    if (fmt === 'keep' || !blob) return { blob, converted: false, ext: '' };
+    const mime = String(blob.type || '').toLowerCase();
+    if (mime !== 'image/webp' && mime !== 'image/avif') {
+      return { blob, converted: false, ext: '' };
+    }
+    if (typeof createImageBitmap !== 'function' || typeof OffscreenCanvas !== 'function') {
+      return { blob, converted: false, ext: '' };
+    }
+    try {
+      const bmp = await createImageBitmap(blob);
+      const w = Math.max(1, bmp.width || 1);
+      const h = Math.max(1, bmp.height || 1);
+      const canvas = new OffscreenCanvas(w, h);
+      const ctx = canvas.getContext('2d');
+      if (fmt === 'jpg') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.drawImage(bmp, 0, 0);
+      if (typeof bmp.close === 'function') bmp.close();
+      const outMime = fmt === 'png' ? 'image/png' : 'image/jpeg';
+      const outBlob = await canvas.convertToBlob(fmt === 'jpg' ? { type: outMime, quality: 0.92 } : { type: outMime });
+      if (!outBlob || !outBlob.size) return { blob, converted: false, ext: '' };
+      return { blob: outBlob, converted: true, ext: fmt };
+    } catch (e) {
+      return { blob, converted: false, ext: '' };
+    }
+  }
+
   IH.U = {
     absUrl,
     normalizeUrl,
@@ -987,6 +1035,8 @@
     createShadowHost,
     icon,
     copyText,
-    toPngBlob
+    toPngBlob,
+    replaceExt,
+    convertWebpAvifBlob
   };
 })();

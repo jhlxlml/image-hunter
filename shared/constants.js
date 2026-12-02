@@ -77,7 +77,9 @@
     OPEN_GALLERY: 'IH_OPEN_GALLERY',
     // 快捷键「保存鼠标当前悬停的那张图」：后台 → 内容脚本。
     // 悬停目标只有内容脚本知道（它才收 mouseover），所以这条只能往下发。
-    SAVE_HOVERED: 'IH_SAVE_HOVERED'
+    SAVE_HOVERED: 'IH_SAVE_HOVERED',
+    // 右键菜单「嗅探此区域内的图片」：后台 → 内容脚本
+    SCAN_AREA: 'IH_SCAN_AREA'
   };
 
   /* ------------------------------------------------------------------ *
@@ -134,6 +136,7 @@
     retries: 2,
     skipDownloaded: true,
     fetchFallback: true,
+    convertFormat: 'keep',             // keep | png | jpg（WebP/AVIF 自动转码）
     filenameTemplate: '{name}.{ext}',  // 支持 {name} {ext} {index} {host} {w} {h}
     batchPrefix: false,                // 批量下载时给文件名加序号前缀
     /* 保存到子目录：留空即直接存到下载目录。支持 {host} {date} {index}。

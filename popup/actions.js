@@ -253,6 +253,7 @@
               const idx = cursor++;
               const c = items[idx];
               let bytes = null;
+              let rawName = U.buildFilename(c, settings, idx + 1);
               if (U.isDataUrl(c.url)) {
                 bytes = dataUrlToBytes(c.url);
               } else {
@@ -260,11 +261,25 @@
                   type: MSG.FETCH_IMAGE,
                   payload: { url: c.url, pageUrl: state.pageUrl || '' }
                 });
-                if (res && res.ok && res.dataUrl) bytes = dataUrlToBytes(res.dataUrl);
+                if (res && res.ok && res.dataUrl) {
+                  let finalDataUrl = res.dataUrl;
+                  if (settings.convertFormat === 'png' || settings.convertFormat === 'jpg') {
+                    try {
+                      const bRes = await fetch(res.dataUrl);
+                      const origBlob = await bRes.blob();
+                      const conv = await U.convertWebpAvifBlob(origBlob, settings.convertFormat);
+                      if (conv && conv.converted) {
+                        finalDataUrl = await U.blobToDataUrl(conv.blob);
+                        rawName = U.replaceExt(rawName, conv.ext);
+                      }
+                    } catch (e) { /* 转码失败回退原图 */ }
+                  }
+                  bytes = dataUrlToBytes(finalDataUrl);
+                }
               }
               if (zipCancelled) break;
               if (bytes && bytes.length) {
-                rawEntries[idx] = { rawName: U.buildFilename(c, settings, idx + 1), data: bytes };
+                rawEntries[idx] = { rawName, data: bytes };
                 done++;
               } else {
                 failed++;

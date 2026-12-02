@@ -176,6 +176,7 @@
 
     'pg.lbZoomOut': '缩小',
     'pg.lbZoomIn': '放大',
+    'pg.lbRotate': '旋转 90°',
     'pg.lbCopyLink': '复制图片直链',
     'pg.lbCopyImage': '复制图片到剪贴板',
     'pg.lbOpenTab': '在新标签页打开原图',
@@ -252,6 +253,7 @@
 
     'pg.lbZoomOut': 'Zoom out',
     'pg.lbZoomIn': 'Zoom in',
+    'pg.lbRotate': 'Rotate 90°',
     'pg.lbCopyLink': 'Copy image URL',
     'pg.lbCopyImage': 'Copy image to clipboard',
     'pg.lbOpenTab': 'Open the original in a new tab',

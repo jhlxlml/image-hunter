@@ -45,6 +45,7 @@
   const ICON_CLOSE = U.icon('x');
   const ICON_MINUS = U.icon('minus');
   const ICON_PLUS = U.icon('plus');
+  const ICON_ROTATE = U.icon('rotate-cw');
   /* 保存按钮的三种反馈态。原来这三个状态是把按钮里的文字改成
      「保存中… / 已保存 / 保存失败」—— 一旦去掉文字，反馈就得换到图标上：
      转圈 = 正在保存，勾 = 存好了，感叹号 = 失败。 */
@@ -55,7 +56,7 @@
   let ui = null;
   let list = [];
   let index = 0;
-  let scale = 1, tx = 0, ty = 0;
+  let scale = 1, tx = 0, ty = 0, rotateDeg = 0;
   let loaded = false;
   let installed = false;
   let saveTimer = null;
@@ -155,6 +156,7 @@
       '    <span class="ih-lb-zoom-val">100%</span>',
       '    <button data-act="zoom-in" title="' + esc(t('pg.lbZoomIn')) + '" aria-label="' + esc(t('pg.lbZoomIn')) + '">' + ICON_PLUS + '</button>',
       '  </span>',
+      '  <button class="ih-lb-btn" data-act="rotate" title="' + esc(t('pg.lbRotate')) + '" aria-label="' + esc(t('pg.lbRotate')) + '">' + ICON_ROTATE + '</button>',
       '  <button class="ih-lb-btn" data-act="link" title="' + esc(t('pg.lbCopyLink')) + '" aria-label="' + esc(t('pg.lbCopyLink')) + '">' + ICON_LINK + '</button>',
       '  <button class="ih-lb-btn" data-act="copyimg" title="' + esc(t('pg.lbCopyImage')) + '" aria-label="' + esc(t('pg.lbCopyImage')) + '">' + ICON_COPY_IMG + '</button>',
       '  <button class="ih-lb-btn" data-act="open" title="' + esc(t('pg.lbOpenTab')) + '" aria-label="' + esc(t('pg.lbOpenTab')) + '">' + ICON_OPEN + '</button>',
@@ -254,6 +256,7 @@
       case 'next': go(index + 1); break;
       case 'zoom-in': setScale(scale * 1.25); break;
       case 'zoom-out': setScale(scale / 1.25); break;
+      case 'rotate': rotateDeg = (rotateDeg + 90) % 360; applyTransform(); break;
       case 'save': saveCurrent(); break;
       case 'link': copyLink(); break;
       case 'copyimg': copyImage(); break;
@@ -305,7 +308,7 @@
 
   function applyTransform() {
     if (!ui) return;
-    ui.img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+    ui.img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ') rotate(' + rotateDeg + 'deg)';
     ui.zoomVal.textContent = Math.round(scale * 100) + '%';
   }
 
@@ -345,7 +348,7 @@
     const c = current();
     if (!c) return;
 
-    scale = 1; tx = 0; ty = 0;
+    scale = 1; tx = 0; ty = 0; rotateDeg = 0;
     loaded = false;
     applyTransform();
 
@@ -381,6 +384,7 @@
     }
     if (c.type) parts.push(String(c.type).toUpperCase());
     if (c.sizeBytes) parts.push(U.formatBytes(c.sizeBytes));
+    if (c.restored && c.restoreRule) parts.push(t('pg.tagRestored') + ' (' + c.restoreRule + ')');
     parts.push((index + 1) + ' / ' + list.length);
     /* 被尺寸阈值挡掉的那些要如实说出来。
        不说的话用户只会以为「嗅探漏了图」—— 而设置页里那个开关是他自己调的，

@@ -30,5 +30,9 @@
   "ctxOpenGallery": {
     "message": "打开图片库（嗅探本页图片）",
     "description": "页面右键菜单"
+  },
+  "ctxScanArea": {
+    "message": "嗅探此区域内的图片",
+    "description": "局部区域右键菜单"
   }
 }

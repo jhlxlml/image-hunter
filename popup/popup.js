@@ -175,7 +175,8 @@
     onlyRestored: false,
     hideDownloaded: false,
     maxOnly: false,
-    onlySelected: false
+    onlySelected: false,
+    groupByHost: false
   };
 
   /** 合法的排序维度 / 方向。改这里就要同步改设置页那个 select 的 option 值。 */
@@ -286,6 +287,8 @@
     try {
       const url = new URL(c.url);
       let p = url.pathname.toLowerCase();
+      p = p.replace(/@\d+w.*$/, '');
+      p = p.replace(/![a-z0-9_-]+$/, '');
       p = p.replace(/-\d{2,4}x\d{2,4}(?=\.)/, '');
       p = p.replace(/_\d{2,4}x\d{2,4}[a-z0-9]*(?=\.)/, '');
       p = p.replace(/_(?:thumb|small|mini|medium|preview)(?=\.)/, '');
@@ -698,7 +701,8 @@
     { key: 'onlyRestored', i18n: 'pop.swRestored' },
     { key: 'hideDownloaded', i18n: 'pop.swHideDownloaded' },
     { key: 'maxOnly', i18n: 'pop.swMaxOnly' },
-    { key: 'onlySelected', i18n: 'pop.swSelected' }
+    { key: 'onlySelected', i18n: 'pop.swSelected' },
+    { key: 'groupByHost', i18n: 'pop.swGroupHost' }
   ];
 
   /** 渲染一组单选 chips。current 决定高亮项，onPick 里再决定是否重排列表 */
@@ -1864,6 +1868,18 @@
       return flip * r;
     });
 
+    if (filters.groupByHost && list.length) {
+      const byHost = new Map();
+      for (const c of list) {
+        const h = hostKeyOf(c);
+        let arr = byHost.get(h);
+        if (!arr) { arr = []; byHost.set(h, arr); }
+        arr.push(c);
+      }
+      list = [];
+      for (const arr of byHost.values()) list.push.apply(list, arr);
+    }
+
     state.filtered = list;
 
     // 不在筛选结果里的图片 → 取消勾选（排序变化时集合不变，这里自然是空操作）
@@ -1996,6 +2012,38 @@
                       只能整体重建；但绝不能因此把已经铺出来的几百张缩回首屏 ——
                       用户会看到列表凭空变短，然后眼睁睁等它再爬一遍。
                       1200 张的站点上，这个循环会让网格永远停在 120 张附近。 */
+  function hostKeyOf(c) {
+    return String(c.host || U.hostOf(c.url) || '').toLowerCase() || t('pg.inlineImage');
+  }
+
+  function appendGridSlice(frag, startIdx, count, list) {
+    let prevHost = startIdx > 0 ? hostKeyOf(list[startIdx - 1]) : null;
+    for (let i = 0; i < count; i++) {
+      const idx = startIdx + i;
+      const c = list[idx];
+      if (filters.groupByHost) {
+        const h = hostKeyOf(c);
+        if (h !== prevHost) {
+          let groupCount = 0;
+          for (let j = idx; j < list.length && hostKeyOf(list[j]) === h; j++) groupCount++;
+          const hd = document.createElement('div');
+          hd.className = 'grid-group-hd';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'grid-group-host';
+          nameSpan.textContent = h;
+          const cntSpan = document.createElement('span');
+          cntSpan.className = 'grid-group-count';
+          cntSpan.textContent = String(groupCount);
+          hd.appendChild(nameSpan);
+          hd.appendChild(cntSpan);
+          frag.appendChild(hd);
+          prevHost = h;
+        }
+      }
+      frag.appendChild(buildCard(c, idx));
+    }
+  }
+
   function renderGrid(reset) {
     /* 必须在建卡片**之前**夹一次：buildCard 按 rovingIndex 决定谁拿 tabindex=0，
        而筛选 / 重扫之后列表可能短了一大截 —— 夹晚了就会出现
@@ -2012,11 +2060,10 @@
         const total = Math.min(keep, state.filtered.length);
         while (renderedCount < total) {
           const n = Math.min(CHUNK, total - renderedCount);
-          const slice = state.filtered.slice(renderedCount, renderedCount + n);
           const frag = document.createDocumentFragment();
-          slice.forEach((c, i) => frag.appendChild(buildCard(c, renderedCount + i)));
+          appendGridSlice(frag, renderedCount, n, state.filtered);
           $('grid').appendChild(frag);
-          renderedCount += slice.length;
+          renderedCount += n;
         }
       }
     }
@@ -2052,11 +2099,11 @@
     $('empty').hidden = true;
     syncEmptyAction(null);
 
-    const slice = list.slice(renderedCount, renderedCount + CHUNK);
+    const n = Math.min(CHUNK, list.length - renderedCount);
     const frag = document.createDocumentFragment();
-    slice.forEach((c, i) => frag.appendChild(buildCard(c, renderedCount + i)));
+    appendGridSlice(frag, renderedCount, n, list);
     $('grid').appendChild(frag);
-    renderedCount += slice.length;
+    renderedCount += n;
 
     // 还没渲染完就接着补 —— 用户不需要点任何按钮，滚到底就是全部图片
     if (renderedCount < list.length) scheduleFill();
@@ -2116,7 +2163,7 @@
     /* 计算样式拿不到（jsdom 不解析外部样式表）时退到几何：数第一行有几张。
        再拿不到就按 1 列算 —— 退化成「上下键 = 前后一张」，
        功能不完整，但绝不会卡住。 */
-    const cards = grid.children;
+    const cards = grid.getElementsByClassName('card');
     if (!cards.length) return 1;
     const top = cards[0].offsetTop;
     let count = 0;
@@ -2130,7 +2177,7 @@
   /** PageUp / PageDown 一次跨几行：按网格可视高度估，至少 1 行 */
   function gridRowsPerPage() {
     const grid = $('grid');
-    const card = grid && grid.children[0];
+    const card = grid && grid.getElementsByClassName('card')[0];
     const h = card && card.offsetHeight;
     const vh = grid && grid.clientHeight;
     if (!h || !vh) return 1;
@@ -2154,7 +2201,7 @@
     opts = opts || {};
     if (idx < 0 || idx >= state.filtered.length) return;
     ensureRenderedTo(idx);
-    const cards = $('grid').children;
+    const cards = $('grid').getElementsByClassName('card');
     if (rovingIndex >= 0 && rovingIndex < cards.length && rovingIndex !== idx) {
       cards[rovingIndex].tabIndex = -1;
     }

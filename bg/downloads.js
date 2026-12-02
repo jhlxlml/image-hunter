@@ -115,7 +115,12 @@ if (typeof chrome !== 'undefined' && chrome.downloads && chrome.downloads.onDete
 const HOTLINK_FETCH_FIRST_HOSTS = /(?:^|\.)sinaimg\.cn$/i;
 
 function shouldFetchFirst(url, s) {
-  if (!s || !s.fetchFallback) return false;
+  if (!s) return false;
+  if (s.convertFormat === 'png' || s.convertFormat === 'jpg') {
+    const ext = U.extFromUrl(url);
+    if (ext === 'webp' || ext === 'avif') return true;
+  }
+  if (!s.fetchFallback) return false;
   try {
     const h = new URL(url).hostname;
     return HOTLINK_FETCH_FIRST_HOSTS.test(h);
@@ -282,6 +287,15 @@ async function downloadViaFetch(task, filename) {
     throw bodyLimitError(e);
   }
   if (!blob.size) throw new Error(t('bg.emptyBody'));
+
+  const s = await settings();
+  if (s.convertFormat === 'png' || s.convertFormat === 'jpg') {
+    const conv = await U.convertWebpAvifBlob(blob, s.convertFormat);
+    if (conv && conv.converted) {
+      blob = conv.blob;
+      filename = U.replaceExt(filename, conv.ext);
+    }
+  }
 
   let objectUrl = null;
   let downloadable;

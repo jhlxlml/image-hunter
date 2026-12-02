@@ -188,6 +188,24 @@
    * 设置绑定
    * ------------------------------------------------------------------ */
 
+  function renderTemplatePreview() {
+    const el = $('templatePreview');
+    if (!el) return;
+    const tplEl = document.querySelector('input[data-key="filenameTemplate"]');
+    const subEl = document.querySelector('input[data-key="subfolder"]');
+    const previewSettings = Object.assign({}, settings, {
+      filenameTemplate: (tplEl ? tplEl.value.trim() : settings.filenameTemplate) || C.DEFAULT_SETTINGS.filenameTemplate,
+      subfolder: subEl ? subEl.value.trim() : (settings.subfolder || '')
+    });
+    const sample = U.buildFilename({
+      url: 'https://weibo.com/photos/hero.jpg',
+      width: 1920,
+      height: 1080,
+      host: 'weibo.com'
+    }, previewSettings, 1);
+    el.textContent = t('opt.dlPreview', { path: sample });
+  }
+
   function renderSettings() {
     // 开关
     $$('input[type="checkbox"][data-key]').forEach((el) => {
@@ -219,6 +237,7 @@
     const bh = $('blockedHosts');
     if (bh) bh.value = (settings.blockedHosts || []).join('\n');
     renderBlockedNote();
+    renderTemplatePreview();
 
     applyTheme();
   }
@@ -301,9 +320,11 @@
     });
 
     $$('input[type="text"][data-key]').forEach((el) => {
+      el.addEventListener('input', renderTemplatePreview);
       el.addEventListener('change', () => {
         const key = el.dataset.key;
         persist({ [key]: el.value.trim() || C.DEFAULT_SETTINGS[key] });
+        renderTemplatePreview();
       });
     });
 
