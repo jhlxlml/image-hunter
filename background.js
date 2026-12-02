@@ -209,6 +209,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       sendResponse(cancelBatch());
       return true;
 
+    case MSG.RETRY_FAILED:
+      retryFailedBatch().then((r) => sendResponse(r), (e) => sendResponse({ ok: false, error: String(e) }));
+      return true;
+
     case MSG.GALLERY_HELLO: {
       // 图库页自报家门，后台据此记住它的标签页 id（复用标签页 + 避免重复打开）
       const gid = sender && sender.tab ? sender.tab.id : null;

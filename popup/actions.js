@@ -138,16 +138,30 @@
      * 批量保存
      * ------------------------------------------------------------------ */
 
+    function getEffectiveSaveSettings() {
+      const base = Store.getSettings();
+      const subEl = $('optTempSubfolder');
+      const fmtEl = $('optTempFormat');
+      const subVal = subEl ? String(subEl.value || '').trim() : '';
+      const fmtVal = fmtEl ? String(fmtEl.value || '').trim() : '';
+      if (!subVal && !fmtVal) return base;
+      const eff = Object.assign({}, base);
+      if (subVal) eff.subfolder = subVal;
+      if (fmtVal) eff.convertFormat = fmtVal;
+      return eff;
+    }
+
     async function saveSelected() {
       const items = state.all.filter((c) => state.selected.has(c.id));
       if (!items.length) { toast(t('pop.saveNothing')); return; }
 
-      const settings = Store.getSettings();
+      const settings = getEffectiveSaveSettings();
       const payload = items.map((c, i) => ({
         url: c.url,
         pageUrl: state.pageUrl || '',
         width: c.width || 0,
         height: c.height || 0,
+        convertFormat: settings.convertFormat || '',
         filename: U.buildFilename(c, settings, i + 1)
       }));
 
@@ -225,7 +239,7 @@
       if (zipBtn) zipBtn.disabled = true;
 
       const total = items.length;
-      const settings = Store.getSettings();
+      const settings = getEffectiveSaveSettings();
       const usedNames = new Set();
       const rawEntries = new Array(total);
       let done = 0;
@@ -384,12 +398,38 @@
       if (p.status !== 'running') {
         const folderBtn = $('btnOpenFolder');
         if (folderBtn) folderBtn.hidden = (p.done || 0) === 0;
+        const retryBtn = $('btnRetryFailed');
+        if (retryBtn) retryBtn.hidden = !(p.failed > 0);
         clearTimeout(progressTimer);
-        progressTimer = setTimeout(() => { $('progress').hidden = true; }, 4000);
+        progressTimer = setTimeout(() => { $('progress').hidden = true; }, p.failed > 0 ? 12000 : 4000);
       } else {
         const folderBtn = $('btnOpenFolder');
         if (folderBtn) folderBtn.hidden = true;
+        const retryBtn = $('btnRetryFailed');
+        if (retryBtn) retryBtn.hidden = true;
       }
+    }
+
+    async function retryFailed() {
+      const res = await U.sendToBg({ type: MSG.RETRY_FAILED });
+      if (res && res.ok) {
+        toast(t('pop.queued', { n: res.total || 1 }), 'ok');
+        $('progress').hidden = false;
+        renderProgress();
+      } else {
+        toast(t('pop.saveFail', { msg: (res && res.error) || t('cmn.unknownError') }), 'err');
+      }
+    }
+
+    async function copySelectedList(mode) {
+      const items = state.all.filter((c) => state.selected.has(c.id));
+      if (!items.length) { toast(t('pop.saveNothing')); return; }
+      const text = mode === 'markdown'
+        ? items.map((c) => '![' + (c.alt || fileNameOf(c.url)).replace(/[\[\]]/g, '') + '](' + c.url + ')').join('\n')
+        : items.map((c) => c.url).join('\n');
+      const ok = await U.copyText(text);
+      if (ok) toast(t('pop.copiedList', { n: items.length }), 'ok');
+      else toast(t('cmn.unknownError'), 'err');
     }
 
     /* ------------------------------------------------------------------ *
@@ -451,6 +491,7 @@
 
     return {
       probeSizes, saveSelected, saveSelectedZip, renderProgress, exportList,
+      retryFailed, copySelectedList,
       isZipPacking: () => zipPacking,
       cancelZip: () => { zipCancelled = true; }
     };

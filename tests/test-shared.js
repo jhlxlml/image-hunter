@@ -517,6 +517,21 @@ console.log('\n--- 现代 CDN 还原规则（Next.js / Cloudflare / Twitter / �
   const dummyBlob = { type: 'image/webp' };
   eq(typeof U.convertWebpAvifBlob, 'function', 'convertWebpAvifBlob 已导出');
   eq(typeof U.convertWebpAvifBlob(dummyBlob, 'keep').then, 'function', 'convertWebpAvifBlob 返回 Promise');
+
+  const pin = C.buildRestoreCandidates('https://i.pinimg.com/236x/ab/cd/ef.jpg', {});
+  eq(pin.some((c) => c.ruleId === 'pinterest-orig' && c.url === 'https://i.pinimg.com/originals/ab/cd/ef.jpg'), true, 'Pinterest 原图还原');
+
+  const px = C.buildRestoreCandidates('https://i.pximg.net/c/600x600/img-master/img/2024/01/01/123_p0_master1200.jpg', {});
+  eq(px.some((c) => c.ruleId === 'pixiv-orig' && c.url === 'https://i.pximg.net/img-original/img/2024/01/01/123_p0.jpg'), true, 'Pixiv 原图还原');
+
+  const zh = C.buildRestoreCandidates('https://pic1.zhimg.com/v2-abc_720w.jpg?source=1', {});
+  eq(zh.some((c) => c.ruleId === 'zhihu-orig' && c.url === 'https://pic1.zhimg.com/v2-abc_r.jpg?source=1'), true, '知乎原图还原');
+
+  const gh = C.buildRestoreCandidates('https://avatars.githubusercontent.com/u/12345?s=64&v=4', {});
+  eq(gh.some((c) => c.ruleId === 'github-avatar' && c.url === 'https://avatars.githubusercontent.com/u/12345?v=4'), true, 'GitHub 头像原图还原');
+
+  eq(U.hammingDistHex('0000000000000000', '000000000000000f'), 4, 'hammingDistHex 汉明距离计算');
+  eq(U.hammingDistHex('ffff000000000000', 'ffff000000000000'), 0, 'hammingDistHex 相同哈希距离为 0');
 }
 
 console.log('\n通过 ' + pass + ' 项，失败 ' + fail + ' 项');

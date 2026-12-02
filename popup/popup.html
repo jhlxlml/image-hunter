@@ -447,8 +447,28 @@
            data-i18n-aria="pop.progressAria" aria-label="保存进度">
         <div class="progress-bar"><i id="progressFill"></i></div>
         <div class="progress-txt" id="progressText" data-i18n="pop.progressText">准备中…</div>
+        <button class="tbtn" id="btnRetryFailed" hidden data-i18n="pop.retryFailed">重试失败</button>
         <button class="tbtn" id="btnOpenFolder" hidden data-i18n="pop.openFolder">打开目录</button>
         <button class="tbtn danger" id="btnCancel" data-i18n="pop.stop">停止</button>
+      </div>
+      <div class="save-opts-pop" id="saveOptsPop" hidden>
+        <div class="save-opts-row">
+          <label class="save-opts-lbl" for="optTempSubfolder" data-i18n="pop.tempSubfolder">临时子目录</label>
+          <input class="save-opts-in" id="optTempSubfolder" type="text"
+                 data-i18n-ph="pop.tempSubfolderPh" placeholder="留空沿用全局设置（如 {date}/{host}）">
+          <label class="save-opts-lbl" for="optTempFormat" data-i18n="pop.tempFormat">临时转码</label>
+          <select class="save-opts-sel" id="optTempFormat">
+            <option value="" data-i18n="pop.tempFollow">沿用设置</option>
+            <option value="keep" data-i18n="opt.dlConvertKeep">保持原格式</option>
+            <option value="png" data-i18n="opt.dlConvertPng">转为 PNG</option>
+            <option value="jpg" data-i18n="opt.dlConvertJpg">转为 JPG</option>
+          </select>
+          <button class="tbtn" id="btnTempOptsReset" type="button" data-i18n="cmn.clear">清空</button>
+        </div>
+        <div class="save-opts-row">
+          <button class="tbtn" id="btnCopyUrls" type="button" disabled data-i18n="pop.copyUrls">复制选中直链</button>
+          <button class="tbtn" id="btnCopyMd" type="button" disabled data-i18n="pop.copyMd">复制 Markdown</button>
+        </div>
       </div>
       <div class="ftr-main">
         <!-- 底栏统计是「标签 + 数字」交替的，标签要单独成 span ——
@@ -478,6 +498,9 @@
         <button class="tbtn zip-btn" id="btnSaveZip" disabled
                 data-i18n="pop.saveZip" data-i18n-title="pop.saveZipTitle"
                 title="打包选中图片为 ZIP 下载">ZIP</button>
+        <button class="tbtn" id="btnSaveOpts" type="button" aria-expanded="false"
+                data-i18n="pop.saveOptsBtn" data-i18n-title="pop.saveOptsTitle"
+                title="本次保存选项与复制链接">选项</button>
       </div>
     </footer>
 

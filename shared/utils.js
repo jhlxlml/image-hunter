@@ -987,6 +987,62 @@
     }
   }
 
+  /**
+   * 计算已加载图片（或 CanvasImageSource）的 64 位 dHash（9×8 灰度差异哈希），
+   * 返回 16 位十六进制字符串；跨域污染或环境不支持时返回 null。
+   */
+  function computeDHashFromImage(img) {
+    try {
+      if (!img || typeof document === 'undefined') return null;
+      const w = img.naturalWidth || img.width || 0;
+      const h = img.naturalHeight || img.height || 0;
+      if (w < 8 || h < 8) return null;
+      const canvas = document.createElement('canvas');
+      canvas.width = 9;
+      canvas.height = 8;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return null;
+      ctx.drawImage(img, 0, 0, 9, 8);
+      const data = ctx.getImageData(0, 0, 9, 8).data;
+      let hex = '';
+      let nibble = 0;
+      let bitCount = 0;
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          const i1 = (y * 9 + x) * 4;
+          const i2 = (y * 9 + x + 1) * 4;
+          const g1 = data[i1] * 0.299 + data[i1 + 1] * 0.587 + data[i1 + 2] * 0.114;
+          const g2 = data[i2] * 0.299 + data[i2 + 1] * 0.587 + data[i2 + 2] * 0.114;
+          nibble = (nibble << 1) | (g1 > g2 ? 1 : 0);
+          bitCount++;
+          if (bitCount === 4) {
+            hex += nibble.toString(16);
+            nibble = 0;
+            bitCount = 0;
+          }
+        }
+      }
+      return hex;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** 计算两个 16 进制哈希字符串的汉明距离 */
+  function hammingDistHex(a, b) {
+    if (!a || !b || a.length !== b.length) return 999;
+    let dist = 0;
+    for (let i = 0; i < a.length; i++) {
+      let x = parseInt(a[i], 16) ^ parseInt(b[i], 16);
+      if (Number.isNaN(x)) return 999;
+      while (x) {
+        dist += x & 1;
+        x >>= 1;
+      }
+    }
+    return dist;
+  }
+
   IH.U = {
     absUrl,
     normalizeUrl,
@@ -1037,6 +1093,8 @@
     copyText,
     toPngBlob,
     replaceExt,
-    convertWebpAvifBlob
+    convertWebpAvifBlob,
+    computeDHashFromImage,
+    hammingDistHex
   };
 })();

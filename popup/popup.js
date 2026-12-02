@@ -151,7 +151,9 @@
     // 卡片上的「来源页」角标、底栏截断说明、顶栏标题都看它决定要不要提「多页」。
     targetCount: 1,
     // 合并模式下每个页面各自的扫描情况 [{ id, pageUrl, host, title, count, ok, blocked }]
-    pages: []
+    pages: [],
+    // 感知哈希（dHash）缓存：id -> 16 位十六进制串
+    dhashes: Object.create(null)
   };
 
   const filters = {
@@ -176,7 +178,8 @@
     hideDownloaded: false,
     maxOnly: false,
     onlySelected: false,
-    groupByHost: false
+    groupByHost: false,
+    dedupeVisual: false
   };
 
   /** 合法的排序维度 / 方向。改这里就要同步改设置页那个 select 的 option 值。 */
@@ -702,7 +705,8 @@
     { key: 'hideDownloaded', i18n: 'pop.swHideDownloaded' },
     { key: 'maxOnly', i18n: 'pop.swMaxOnly' },
     { key: 'onlySelected', i18n: 'pop.swSelected' },
-    { key: 'groupByHost', i18n: 'pop.swGroupHost' }
+    { key: 'groupByHost', i18n: 'pop.swGroupHost' },
+    { key: 'dedupeVisual', i18n: 'pop.swDedupeVisual' }
   ];
 
   /** 渲染一组单选 chips。current 决定高亮项，onPick 里再决定是否重排列表 */
@@ -1128,6 +1132,38 @@
 
     $('btnSave').addEventListener('click', saveSelected);
     if ($('btnSaveZip')) $('btnSaveZip').addEventListener('click', saveSelectedZip);
+    if ($('btnRetryFailed')) {
+      $('btnRetryFailed').addEventListener('click', () => {
+        const act = getActions();
+        if (act && act.retryFailed) act.retryFailed();
+      });
+    }
+    if ($('btnSaveOpts') && $('saveOptsPop')) {
+      $('btnSaveOpts').addEventListener('click', () => {
+        const pop = $('saveOptsPop');
+        const next = pop.hidden;
+        pop.hidden = !next;
+        $('btnSaveOpts').setAttribute('aria-expanded', next ? 'true' : 'false');
+      });
+    }
+    if ($('btnTempOptsReset')) {
+      $('btnTempOptsReset').addEventListener('click', () => {
+        if ($('optTempSubfolder')) $('optTempSubfolder').value = '';
+        if ($('optTempFormat')) $('optTempFormat').value = '';
+      });
+    }
+    if ($('btnCopyUrls')) {
+      $('btnCopyUrls').addEventListener('click', () => {
+        const act = getActions();
+        if (act && act.copySelectedList) act.copySelectedList('urls');
+      });
+    }
+    if ($('btnCopyMd')) {
+      $('btnCopyMd').addEventListener('click', () => {
+        const act = getActions();
+        if (act && act.copySelectedList) act.copySelectedList('markdown');
+      });
+    }
     if ($('btnOpenFolder')) {
       $('btnOpenFolder').addEventListener('click', () => {
         try {
@@ -1843,6 +1879,27 @@
       list = list.filter((c) => keep.has(c.id));
     }
 
+    // 视觉相似去重（64 位 dHash，汉明距离 <= 5 合并，保留分辨率最高的一张）
+    if (filters.dedupeVisual && list.length > 1) {
+      const sortedByArea = list.slice().sort((a, b) => areaOf(b) - areaOf(a));
+      const kept = [];
+      const keptIds = new Set();
+      for (const c of sortedByArea) {
+        const h = state.dhashes[c.id];
+        if (h) {
+          let dup = false;
+          for (const kc of kept) {
+            const kh = state.dhashes[kc.id];
+            if (kh && U.hammingDistHex(h, kh) <= 5) { dup = true; break; }
+          }
+          if (dup) continue;
+        }
+        kept.push(c);
+        keptIds.add(c.id);
+      }
+      list = list.filter((c) => keptIds.has(c.id));
+    }
+
     /* 排序：先按**维度**比较出一个带符号的差值，再按**方向**整体取反。
        方向对 area / size 有直观意义（大到小 / 小到大）；对 order / host
        就是「正序 / 逆序」—— 一样说得通，所以统一支持，不为它们开特例。
@@ -2448,6 +2505,12 @@
     img.draggable = false;   // 防止原生图片拖拽打断框选
     img.alt = c.alt || '';
     img.src = c.displayUrl || c.url;
+    img.addEventListener('load', () => {
+      if (!state.dhashes[c.id]) {
+        const h = U.computeDHashFromImage(img);
+        if (h) state.dhashes[c.id] = h;
+      }
+    });
     let fallbackStage = 0;
     img.addEventListener('error', () => {
       if (fallbackStage === 0) {
@@ -2608,6 +2671,8 @@
     $('saveCount').textContent = String(n);
     $('btnSave').disabled = n === 0;
     if ($('btnSaveZip')) $('btnSaveZip').disabled = n === 0;
+    if ($('btnCopyUrls')) $('btnCopyUrls').disabled = n === 0;
+    if ($('btnCopyMd')) $('btnCopyMd').disabled = n === 0;
     $('ftrHint').textContent = n ? t('pop.willSave', { n }) : t('pop.ftrHintSelect');
     /* 读屏器：勾选数变了要说一声。announce 自带 180ms 防抖，
        所以框选拖拽期间（每帧都在变）不会刷屏，只在停下来之后念一句。

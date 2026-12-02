@@ -113,6 +113,12 @@ if (typeof chrome !== 'undefined' && chrome.downloads && chrome.downloads.onDete
 }
 
 const HOTLINK_FETCH_FIRST_HOSTS = /(?:^|\.)sinaimg\.cn$/i;
+const lastFailedItems = [];
+
+function effectiveTaskSettings(s, task) {
+  if (!task || !task.convertFormat) return s;
+  return Object.assign({}, s, { convertFormat: task.convertFormat });
+}
 
 function shouldFetchFirst(url, s) {
   if (!s) return false;
@@ -128,10 +134,10 @@ function shouldFetchFirst(url, s) {
 }
 
 async function downloadOne(task) {
-  const s = await settings();
+  const s = effectiveTaskSettings(await settings(), task);
   const requested = downloadPath(task.filename);
 
-  if (shouldFetchFirst(task.url, s)) {
+  if (task.forceFetchFallback || shouldFetchFirst(task.url, s)) {
     return await downloadViaFetch(task, requested);
   }
 
@@ -288,7 +294,7 @@ async function downloadViaFetch(task, filename) {
   }
   if (!blob.size) throw new Error(t('bg.emptyBody'));
 
-  const s = await settings();
+  const s = effectiveTaskSettings(await settings(), task);
   if (s.convertFormat === 'png' || s.convertFormat === 'jpg') {
     const conv = await U.convertWebpAvifBlob(blob, s.convertFormat);
     if (conv && conv.converted) {
@@ -550,6 +556,16 @@ async function runTask(task) {
   task.status = 'failed';
   task.error = String((lastError && lastError.message) || lastError || t('bg.unknownError'));
   job.failed++;
+  lastFailedItems.push({
+    url: task.url,
+    pageUrl: task.pageUrl,
+    filename: task.filename,
+    width: task.width,
+    height: task.height,
+    restored: !!task.restored,
+    convertFormat: task.convertFormat || '',
+    forceFetchFallback: true
+  });
   pushRecent({ index: task.index, url: task.url, status: 'failed', error: task.error });
   try {
     await Store.bumpStats({ failed: 1 });
@@ -602,6 +618,7 @@ async function startBatch(items, options) {
       startedAt: Date.now()
     };
     recentLog.length = 0;
+    lastFailedItems.length = 0;
     jobRestoreCount = 0;
     // 新批次重新开始记账：上一批的 downloadId 不该再拦住这一批
     settledIds = new Set();
@@ -619,6 +636,8 @@ async function startBatch(items, options) {
       width: it.width || 0,
       height: it.height || 0,
       restored: !!it.restored,
+      convertFormat: it.convertFormat || '',
+      forceFetchFallback: !!it.forceFetchFallback,
       index: baseIndex + i + 1,
       attempts: 0,
       status: 'pending',
@@ -856,4 +875,10 @@ function watchRestored(task) {
     (info) => finish(() => settleRestoredDone(task, info)),
     () => finish(() => settleRestoredFailed(task, null))
   );
+}
+
+async function retryFailedBatch() {
+  if (!lastFailedItems.length) return { ok: false, error: t('bg.noImages') };
+  const items = lastFailedItems.splice(0, lastFailedItems.length);
+  return startBatch(items, {});
 }

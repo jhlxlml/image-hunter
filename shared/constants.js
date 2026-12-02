@@ -20,6 +20,7 @@
     SCAN_TAB: 'IH_SCAN_TAB',
     DOWNLOAD_ONE: 'IH_DOWNLOAD_ONE',
     DOWNLOAD_BATCH: 'IH_DOWNLOAD_BATCH',
+    RETRY_FAILED: 'IH_RETRY_FAILED',
     CANCEL_BATCH: 'IH_CANCEL_BATCH',
     PROBE_SIZE: 'IH_PROBE_SIZE',
     GET_HISTORY: 'IH_GET_HISTORY',
@@ -410,6 +411,42 @@
       apply(url) {
         const m = url.match(/^(https?:\/\/[^/]*sinaimg\.cn\/)(?:mw\d+|orj\d+|bmiddle|thumbnail|small|thumb\d+)(\/.+)$/i);
         return m ? m[1] + 'large' + m[2] : null;
+      }
+    },
+    {
+      id: 'pinterest-orig',
+      label: 'Pinterest 原图（/236x/ → /originals/）',
+      apply(url) {
+        const m = url.match(/^(https?:\/\/i\.pinimg\.com\/)(?:236x|474x|564x|736x|1200x)(\/.+)$/i);
+        return m ? m[1] + 'originals' + m[2] : null;
+      }
+    },
+    {
+      id: 'pixiv-orig',
+      label: 'Pixiv 原图（img-master → img-original）',
+      apply(url) {
+        const m = url.match(/^(https?:\/\/i\.pximg\.net\/)c\/[^/]+\/img-master\/(.+?)_master\d+\.(jpg|jpeg|png|webp)$/i);
+        return m ? m[1] + 'img-original/' + m[2] + '.' + m[3] : null;
+      }
+    },
+    {
+      id: 'zhihu-orig',
+      label: '知乎原图（_720w / _l → _r）',
+      apply(url) {
+        const m = url.match(/^(https?:\/\/pic[a-z0-9]*\.zhimg\.com\/[^?#]+?)_(?:720w|l|b|hd|qhd)(\.[a-z]+)((?:[?#].*)?)$/i);
+        return m ? m[1] + '_r' + m[2] + (m[3] || '') : null;
+      }
+    },
+    {
+      id: 'github-avatar',
+      label: 'GitHub 头像原图（去掉 ?s= 尺寸参数）',
+      apply(url) {
+        const u = new URL(url);
+        if (!/^avatars\d*\.githubusercontent\.com$/i.test(u.hostname)) return null;
+        if (!u.searchParams.has('s') && !u.searchParams.has('size')) return null;
+        u.searchParams.delete('s');
+        u.searchParams.delete('size');
+        return u.toString();
       }
     }
   ];

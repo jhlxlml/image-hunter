@@ -310,6 +310,16 @@
     'pop.stop': '停止',
     'pop.ftrHint': '网格中拖拽框选 · 框到已勾选的会取消',
     'pop.saveSelected': '保存选中',
+    'pop.retryFailed': '重试失败',
+    'pop.saveOptsBtn': '选项',
+    'pop.saveOptsTitle': '本次保存选项与复制链接',
+    'pop.tempSubfolder': '临时子目录',
+    'pop.tempSubfolderPh': '留空沿用全局设置（如 {date}/{host}）',
+    'pop.tempFormat': '临时转码',
+    'pop.tempFollow': '沿用设置',
+    'pop.copyUrls': '复制选中直链',
+    'pop.copyMd': '复制 Markdown',
+    'pop.copiedList': '已复制 {n} 条到剪贴板',
 
     /* ---- 图库：JS 拼出来的文案（toast / 空态 / 卡片 / 进度 / 导出） ---- */
     'pop.titleGallery': '图片猎人 · 图库',
@@ -339,6 +349,7 @@
     'pop.swMaxOnly': '每张仅留最大',
     'pop.swSelected': '仅看已选',
     'pop.swGroupHost': '按站点分组',
+    'pop.swDedupeVisual': '合并相似图',
 
     'pop.sliderOverridden': '当前由上方档位（≥ {n}px）决定；拖动这里会切回滑条',
     'pop.filtersReset': '已重置全部筛选条件',
@@ -800,6 +811,16 @@
     'pop.stop': 'Stop',
     'pop.ftrHint': 'Drag to marquee-select · dragging over a selected card deselects it',
     'pop.saveSelected': 'Save selected',
+    'pop.retryFailed': 'Retry failed',
+    'pop.saveOptsBtn': 'Options',
+    'pop.saveOptsTitle': 'One-off save overrides & copy URLs',
+    'pop.tempSubfolder': 'Temp subfolder',
+    'pop.tempSubfolderPh': 'Empty = follow settings (e.g. {date}/{host})',
+    'pop.tempFormat': 'Temp convert',
+    'pop.tempFollow': 'Follow settings',
+    'pop.copyUrls': 'Copy selected URLs',
+    'pop.copyMd': 'Copy Markdown',
+    'pop.copiedList': 'Copied {n} items to clipboard',
 
     /* ---- gallery: copy built in JS (toasts / empty states / cards / progress / export) ---- */
     'pop.titleGallery': 'ImageHunter · Gallery',
@@ -829,6 +850,7 @@
     'pop.swMaxOnly': 'Largest per image',
     'pop.swSelected': 'Selected only',
     'pop.swGroupHost': 'Group by site',
+    'pop.swDedupeVisual': 'Dedupe similar',
 
     'pop.sliderOverridden': 'Currently set by the preset above (≥ {n}px); dragging here switches back to the slider',
     'pop.filtersReset': 'All filters reset',
@@ -1021,7 +1043,11 @@
       'nextjs-image': 'Next.js 图片代理（/_next/image?url=…）',
       'cf-image': 'Cloudflare Image Resizing（/cdn-cgi/image/…）',
       'twitter-orig': 'X / Twitter 原图参数（name=orig）',
-      'sina-large': '微博图片原图段（/mw690/ → /large/）'
+      'sina-large': '微博图片原图段（/mw690/ → /large/）',
+      'pinterest-orig': 'Pinterest 原图（/236x/ → /originals/）',
+      'pixiv-orig': 'Pixiv 原图（img-master → img-original）',
+      'zhihu-orig': '知乎原图（_720w / _l → _r）',
+      'github-avatar': 'GitHub 头像原图（去掉 ?s= 尺寸参数）'
       },
       en: {
       'wp-size': 'WordPress size suffix (image-300x200.jpg)',
@@ -1040,7 +1066,11 @@
       'nextjs-image': 'Next.js image proxy (/_next/image?url=…)',
       'cf-image': 'Cloudflare Image Resizing (/cdn-cgi/image/…)',
       'twitter-orig': 'X / Twitter original (name=orig)',
-      'sina-large': 'Weibo large segment (/mw690/ → /large/)'
+      'sina-large': 'Weibo large segment (/mw690/ → /large/)',
+      'pinterest-orig': 'Pinterest original (/236x/ → /originals/)',
+      'pixiv-orig': 'Pixiv original (img-master → img-original)',
+      'zhihu-orig': 'Zhihu original (_720w / _l → _r)',
+      'github-avatar': 'GitHub avatar original (strip ?s= size)'
       }
     }
   });

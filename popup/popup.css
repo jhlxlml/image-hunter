@@ -1512,6 +1512,52 @@ body.ih-selecting * {
 
 .progress[hidden] { display: none; }
 
+.save-opts-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.save-opts-pop[hidden] { display: none; }
+
+.save-opts-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.save-opts-lbl {
+  font-size: 11px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.save-opts-in {
+  flex: 1 1 140px;
+  min-width: 110px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.save-opts-sel {
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+}
+
 .progress-bar {
   flex: 1 1 auto;
   height: 6px;
