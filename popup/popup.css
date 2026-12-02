@@ -1087,8 +1087,9 @@ body.ih-selecting * {
   position: relative;
   border-radius: var(--radius);
   overflow: hidden;
-  background: transparent;
-  border: 1px solid transparent;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
   transition: transform 0.16s ease, box-shadow 0.16s ease,
               border-color 0.16s ease, background-color 0.16s ease;
@@ -1137,7 +1138,14 @@ body.ih-selecting * {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: var(--surface-3);
+  background-color: var(--surface-2);
+  background-image:
+    linear-gradient(45deg, var(--surface-3) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--surface-3) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--surface-3) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--surface-3) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
   overflow: hidden;
 }
 
@@ -1283,6 +1291,8 @@ body.ih-selecting * {
   outline-offset: 2px;
 }
 .card:focus .zoom,
+.card:focus .card-copy,
+.card:focus .card-save,
 .card:focus .restore { opacity: 1; transform: scale(1); }
 .card:focus .pick { background: rgba(20, 22, 28, 0.5); }
 
@@ -1360,9 +1370,12 @@ body.ih-selecting * {
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
+  font-family: var(--font-mono);
   font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
-  background: var(--bg);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
   font-variant-numeric: tabular-nums;
   transition: background-color 0.16s ease;
 }

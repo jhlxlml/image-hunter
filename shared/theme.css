@@ -49,19 +49,19 @@
   --primary-solid: rgba(79, 110, 247, 0.92);
 
   /* ---- 面 ---- */
-  --bg: #f4f5f8;
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --surface-2: #fafbfc;
-  --surface-3: #f0f1f5;
+  --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
 
   /* ---- 线 ---- */
-  --border: #e6e8ef;
-  --border-strong: #d7dae3;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
 
   /* ---- 字 ---- */
-  --text: #1f2430;
-  --text-2: #5b6371;
-  --text-3: #949bab;
+  --text: #0f172a;
+  --text-2: #475569;
+  --text-3: #64748b;
 
   /* ---- 语义色 ---- */
   --success: #16a34a;
@@ -72,18 +72,19 @@
   --warn-soft: rgba(217, 119, 6, 0.12);
 
   /* ---- 阴影 ---- */
-  --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.05);
-  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.06), 0 2px 6px rgba(17, 24, 39, 0.05);
-  --shadow-md: 0 6px 20px rgba(17, 24, 39, 0.12), 0 2px 6px rgba(17, 24, 39, 0.06);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
 
   /* ---- 圆角 ---- */
-  --radius-sm: 8px;
-  --radius: 11px;
+  --radius-sm: 6px;
+  --radius: 10px;
   --radius-lg: 14px;
 
   /* ---- 字体 ---- */
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* ---- 图标尺寸 ----
      **只有 5 档，按「层级」定，不按「这个图标恰好放在哪儿」定。**

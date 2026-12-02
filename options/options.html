@@ -34,8 +34,20 @@
       </div>
     </header>
 
+    <div class="opt-layout">
+      <nav class="opt-nav" id="optNav" aria-label="Settings sections">
+        <a class="nav-item active" href="#sec-general" data-i18n="opt.general">通用</a>
+        <a class="nav-item" href="#sec-scan" data-i18n="opt.scan">嗅探范围</a>
+        <a class="nav-item" href="#sec-rules" data-i18n="opt.rules">原图还原规则</a>
+        <a class="nav-item" href="#sec-download" data-i18n="opt.dl">下载</a>
+        <a class="nav-item" href="#sec-ux" data-i18n="opt.ux">交互</a>
+        <a class="nav-item" href="#sec-block" data-i18n="opt.block">站点排除列表</a>
+        <a class="nav-item" href="#sec-data" data-i18n="opt.data">数据与统计</a>
+      </nav>
+      <div class="opt-main">
+
     <!-- 通用 -->
-    <section class="card">
+    <section class="card" id="sec-general">
       <div class="card-hd">
         <h2 data-i18n="opt.general">通用</h2>
         <p data-i18n="opt.generalSub">界面外观与基础偏好</p>
@@ -115,7 +127,7 @@
     </section>
 
     <!-- 嗅探 -->
-    <section class="card">
+    <section class="card" id="sec-scan">
       <div class="card-hd">
         <h2 data-i18n="opt.scan">嗅探范围</h2>
         <p data-i18n="opt.scanSub">决定「能发现哪些图片」。开启得越多，越不容易漏图</p>
@@ -203,7 +215,7 @@
     </section>
 
     <!-- 还原规则 -->
-    <section class="card">
+    <section class="card" id="sec-rules">
       <div class="card-hd">
         <h2 data-i18n="opt.rules">原图还原规则</h2>
         <p data-i18n="opt.rulesSub">内置规则覆盖 WordPress、Cloudinary、七牛、阿里 OSS、又拍云、淘宝 CDN 等常见场景。可追加你自己的规则</p>
@@ -234,7 +246,7 @@
     </section>
 
     <!-- 下载 -->
-    <section class="card">
+    <section class="card" id="sec-download">
       <div class="card-hd">
         <h2 data-i18n="opt.dl">下载</h2>
         <p data-i18n="opt.dlSub">保存行为、命名与鲁棒性</p>
@@ -301,7 +313,7 @@
     </section>
 
     <!-- 交互 -->
-    <section class="card">
+    <section class="card" id="sec-ux">
       <div class="card-hd">
         <h2 data-i18n="opt.ux">交互</h2>
         <p data-i18n="opt.uxSub">悬停下载图标与大图预览</p>
@@ -402,7 +414,7 @@
     </section>
 
     <!-- 站点排除列表 -->
-    <section class="card">
+    <section class="card" id="sec-block">
       <div class="card-hd">
         <h2 data-i18n="opt.block">站点排除列表</h2>
         <p data-i18n="opt.blockSub">这些站点上不显示悬停按钮、不响应 Alt+点击、也不打开页内面板</p>
@@ -436,7 +448,7 @@
     </section>
 
     <!-- 数据 -->
-    <section class="card">
+    <section class="card" id="sec-data">
       <div class="card-hd">
         <h2 data-i18n="opt.data">数据与统计</h2>
         <p data-i18n="opt.dataSub">下载记录、去重指纹与设置备份</p>
@@ -488,6 +500,8 @@
         </div>
       </div>
     </section>
+      </div>
+    </div>
 
     <footer class="page-ftr">
       <span id="ftrText">图片猎人 ImageHunter <b id="ftrVersion">v—</b> · 所有图片均以原始分辨率保存</span>

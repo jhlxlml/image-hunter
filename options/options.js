@@ -996,6 +996,25 @@
    * 启动
    * ------------------------------------------------------------------ */
 
+  function initSectionNav() {
+    const nav = $('optNav');
+    if (!nav) return;
+    const links = Array.from(nav.querySelectorAll('.nav-item'));
+    const setActive = (hash) => {
+      links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === hash));
+    };
+    links.forEach((a) => {
+      a.addEventListener('click', (e) => {
+        const href = a.getAttribute('href') || '';
+        const target = href.startsWith('#') ? document.querySelector(href) : null;
+        if (!target) return;
+        e.preventDefault();
+        setActive(href);
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
   async function init() {
     settings = await Store.loadSettings();
 
@@ -1010,6 +1029,7 @@
     renderBuiltin();
     renderRules();
     initRulePortability();
+    initSectionNav();
     bindData();
 
     $('btnAddRule').addEventListener('click', async () => {
