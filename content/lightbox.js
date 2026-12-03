@@ -46,6 +46,7 @@
   const ICON_MINUS = U.icon('minus');
   const ICON_PLUS = U.icon('plus');
   const ICON_ROTATE = U.icon('rotate-cw');
+  const ICON_FLIP = U.icon('flip-horizontal');
   /* 保存按钮的三种反馈态。原来这三个状态是把按钮里的文字改成
      「保存中… / 已保存 / 保存失败」—— 一旦去掉文字，反馈就得换到图标上：
      转圈 = 正在保存，勾 = 存好了，感叹号 = 失败。 */
@@ -56,7 +57,7 @@
   let ui = null;
   let list = [];
   let index = 0;
-  let scale = 1, tx = 0, ty = 0, rotateDeg = 0;
+  let scale = 1, tx = 0, ty = 0, rotateDeg = 0, flipX = 1;
   let loaded = false;
   let installed = false;
   let saveTimer = null;
@@ -157,6 +158,7 @@
       '    <button data-act="zoom-in" title="' + esc(t('pg.lbZoomIn')) + '" aria-label="' + esc(t('pg.lbZoomIn')) + '">' + ICON_PLUS + '</button>',
       '  </span>',
       '  <button class="ih-lb-btn" data-act="rotate" title="' + esc(t('pg.lbRotate')) + '" aria-label="' + esc(t('pg.lbRotate')) + '">' + ICON_ROTATE + '</button>',
+      '  <button class="ih-lb-btn" data-act="flip" title="' + esc(t('pg.lbFlip')) + '" aria-label="' + esc(t('pg.lbFlip')) + '">' + ICON_FLIP + '</button>',
       '  <button class="ih-lb-btn" data-act="link" title="' + esc(t('pg.lbCopyLink')) + '" aria-label="' + esc(t('pg.lbCopyLink')) + '">' + ICON_LINK + '</button>',
       '  <button class="ih-lb-btn" data-act="copyimg" title="' + esc(t('pg.lbCopyImage')) + '" aria-label="' + esc(t('pg.lbCopyImage')) + '">' + ICON_COPY_IMG + '</button>',
       '  <button class="ih-lb-btn" data-act="open" title="' + esc(t('pg.lbOpenTab')) + '" aria-label="' + esc(t('pg.lbOpenTab')) + '">' + ICON_OPEN + '</button>',
@@ -257,6 +259,7 @@
       case 'zoom-in': setScale(scale * 1.25); break;
       case 'zoom-out': setScale(scale / 1.25); break;
       case 'rotate': rotateDeg = (rotateDeg + 90) % 360; applyTransform(); break;
+      case 'flip': flipX = -flipX; applyTransform(); break;
       case 'save': saveCurrent(); break;
       case 'link': copyLink(); break;
       case 'copyimg': copyImage(); break;
@@ -308,7 +311,7 @@
 
   function applyTransform() {
     if (!ui) return;
-    ui.img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ') rotate(' + rotateDeg + 'deg)';
+    ui.img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ') rotate(' + rotateDeg + 'deg)' + (flipX < 0 ? ' scaleX(-1)' : '');
     ui.zoomVal.textContent = Math.round(scale * 100) + '%';
   }
 
@@ -348,7 +351,7 @@
     const c = current();
     if (!c) return;
 
-    scale = 1; tx = 0; ty = 0; rotateDeg = 0;
+    scale = 1; tx = 0; ty = 0; rotateDeg = 0; flipX = 1;
     loaded = false;
     applyTransform();
 
@@ -612,7 +615,14 @@
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); go(index - 1); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(index + 1); }
-    else if (e.key === 's' || e.key === 'S') { e.preventDefault(); e.stopPropagation(); saveCurrent(); }
+    else if (e.key === 's' || e.key === 'S') {
+      e.preventDefault();
+      e.stopPropagation();
+      const advance = !!e.shiftKey && list.length > 1;
+      saveCurrent().then(() => { if (advance && IH.__lightboxOpen) go(index + 1); });
+    }
+    else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); e.stopPropagation(); rotateDeg = (rotateDeg + 90) % 360; applyTransform(); }
+    else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); e.stopPropagation(); flipX = -flipX; applyTransform(); }
     else if (e.key === '+' || e.key === '=') { e.preventDefault(); setScale(scale * 1.25); }
     else if (e.key === '-' || e.key === '_') { e.preventDefault(); setScale(scale / 1.25); }
     else if (e.key === '0') { e.preventDefault(); setScale(1); }

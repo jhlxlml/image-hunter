@@ -1174,7 +1174,11 @@
     while (el && el.nodeType === 1 && depth < 8) {
       const tagUp = (el.tagName || '').toUpperCase();
       if (tagUp === 'IMG') return { el, kind: 'img' };
-      if (tagUp === 'VIDEO' && el.getAttribute('poster')) return { el, kind: 'poster' };
+      if (tagUp === 'VIDEO') {
+        if (el.getAttribute('poster')) return { el, kind: 'poster' };
+        if (el.readyState >= 2 && el.videoWidth > 0 && el.videoHeight > 0) return { el, kind: 'video' };
+      }
+      if (tagUp === 'CANVAS' && el.width >= 32 && el.height >= 32) return { el, kind: 'canvas' };
       if (tagUp === 'SVG') return { el, kind: 'svg' };
       el = el.parentElement;
       depth++;
@@ -1199,6 +1203,21 @@
     return null;
   }
 
+  function captureVideoFrame(video) {
+    try {
+      if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return null;
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/png');
+    } catch (e) {
+      return null;
+    }
+  }
+
   /** 为一个元素收集候选并返回最优（面积最大）的一张 */
   async function resolveForElement(el, overrides) {
     const settings = Object.assign({}, IH.Store.getSettings(), overrides || {});
@@ -1208,8 +1227,21 @@
     try {
       if (tag === 'IMG') collectFromImg(el, push);
       else if (tag === 'VIDEO') {
+        const frameUrl = captureVideoFrame(el);
+        if (frameUrl) {
+          push(frameUrl, { source: 'canvas', width: el.videoWidth, height: el.videoHeight, element: el });
+        }
         const poster = el.getAttribute('poster');
         if (poster) push(poster, { source: 'poster', element: el });
+      } else if (tag === 'CANVAS') {
+        try {
+          if (el.width >= 1 && el.height >= 1 && typeof el.toDataURL === 'function') {
+            const dataUrl = el.toDataURL('image/png');
+            if (dataUrl && dataUrl.length > 32) {
+              push(dataUrl, { source: 'canvas', width: el.width, height: el.height, element: el });
+            }
+          }
+        } catch (e) { /* tainted canvas */ }
       } else if (tag === 'SVG') {
         collectSvgSingle(el, push);
       } else if (tag === 'A') {

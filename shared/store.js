@@ -42,6 +42,13 @@
   }
 
   function area() { return chrome.storage.local; }
+  function syncArea() { return hasStorage && chrome.storage && chrome.storage.sync ? chrome.storage.sync : null; }
+
+  async function syncWriteSettings(val) {
+    const sa = syncArea();
+    if (!sa || !val || !val.syncSettings) return;
+    try { await sa.set({ [K.SETTINGS]: val }); } catch (e) { /* 配额或离线时静默降级 */ }
+  }
 
   async function rawGet(key, fallback) {
     if (!hasStorage) return fallback;
@@ -132,7 +139,13 @@
     if (loadPromise && !force) return loadPromise;
     loadPromise = (async () => {
       const gen = writeGen;
-      const stored = await rawGet(K.SETTINGS, {});
+      let stored = await rawGet(K.SETTINGS, {});
+      if (stored && stored.syncSettings && syncArea()) {
+        try {
+          const obj = await syncArea().get(K.SETTINGS);
+          if (obj && obj[K.SETTINGS]) stored = Object.assign({}, stored, obj[K.SETTINGS]);
+        } catch (e) { /* 忽略 sync 读取失败 */ }
+      }
       /* 读的**期间**有写入落地了（用户保存设置 / storage.onChanged 从别的
          上下文同步过来），那就不能拿刚读到的旧值去盖新的。
 
@@ -160,6 +173,7 @@
       loaded = true;
       writeGen++;
       await rawSet(K.SETTINGS, settingsCache);
+      await syncWriteSettings(settingsCache);
       emit({ type: 'settings', settings: settingsCache });
       return settingsCache;
     });
@@ -171,6 +185,7 @@
       loaded = true;
       writeGen++;
       await rawSet(K.SETTINGS, settingsCache);
+      await syncWriteSettings(settingsCache);
       emit({ type: 'settings', settings: settingsCache });
       return settingsCache;
     });

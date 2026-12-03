@@ -138,6 +138,7 @@
     skipDownloaded: true,
     fetchFallback: true,
     convertFormat: 'keep',             // keep | png | jpg（WebP/AVIF 自动转码）
+    syncSettings: false,               // 是否通过 chrome.storage.sync 同步偏好与自定义规则
     filenameTemplate: '{name}.{ext}',  // 支持 {name} {ext} {index} {host} {w} {h}
     batchPrefix: false,                // 批量下载时给文件名加序号前缀
     /* 保存到子目录：留空即直接存到下载目录。支持 {host} {date} {index}。

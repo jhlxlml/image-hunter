@@ -737,6 +737,17 @@ function check(cond, label, extra) {
   check(!areaUrls.has('https://cdn.example.com/outside-post.jpg'),
     'scanArea 不包含容器外的图片');
 
+  // <canvas> 元素可被 findSaveTarget 识别并导出
+  const cvs = window.document.createElement('canvas');
+  cvs.width = 160;
+  cvs.height = 120;
+  cvs.toDataURL = () => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  window.document.body.appendChild(cvs);
+  const cvsHit = IH.Scanner.findSaveTarget(cvs);
+  check(cvsHit && cvsHit.kind === 'canvas' && cvsHit.el === cvs, 'findSaveTarget 能识别 <canvas>');
+  const cvsResolved = await IH.Scanner.resolveForElement(cvs);
+  check(cvsResolved && /^data:image\/png;base64,/.test(cvsResolved.url), 'resolveForElement 能导出 <canvas> 图片');
+
   console.log('\n通过 ' + pass + ' 项，失败 ' + fail + ' 项');
   process.exit(fail ? 1 : 0);
 })().catch((e) => {

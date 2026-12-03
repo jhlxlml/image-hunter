@@ -36,6 +36,8 @@
     'opt.themeAccentPick': '选一个颜色',
     'opt.themeAccentReset': '恢复跟随配色方案',
     'opt.themePreview': '预览',
+    'opt.syncSettings': '同步设置与规则',
+    'opt.syncSettingsHint': '开启后通过浏览器账号同步基础设置、排除站点与自定义规则（不同步下载历史与指纹）',
     /* 预设名字。为什么不放进 theme.js 的 PRESETS 里：
        那里已经有 zh / en 两个字段，但界面文案的**唯一入口**是这张表 ——
        两处都存一份就是又一次「两份会漂移的副本」。
@@ -107,7 +109,7 @@
     'opt.dlSubfolder': '保存到子目录',
     'opt.dlSubfolderHint': '留空即直接存到下载目录。可用变量：<code>{host}</code> 站点 · <code>{date}</code> 日期 · <code>{index}</code> 序号。例：<code>{host}</code> → 每个站点一个文件夹；<code>{date}/{host}</code> → 按日期再分站点',
     'opt.dlSubfolderPh': '留空 = 下载目录根',
-    'opt.dlPreview': '实时预览：',
+    'opt.dlPreview': '实时预览：{path}',
     'opt.dlBatchPrefix': '批量下载加序号前缀',
     'opt.dlBatchPrefixHint': '勾选后文件名形如 <code>001_photo.jpg</code>，保持下载顺序',
 
@@ -320,6 +322,11 @@
     'pop.copyUrls': '复制选中直链',
     'pop.copyMd': '复制 Markdown',
     'pop.copiedList': '已复制 {n} 条到剪贴板',
+    'pop.blockSite': '屏蔽此站悬停',
+    'pop.unblockSite': '取消屏蔽此站',
+    'pop.siteBlocked': '已将 {host} 加入排除列表',
+    'pop.siteUnblocked': '已将 {host} 移出排除列表',
+    'pop.debugRule': '规则调试',
 
     /* ---- 图库：JS 拼出来的文案（toast / 空态 / 卡片 / 进度 / 导出） ---- */
     'pop.titleGallery': '图片猎人 · 图库',
@@ -542,6 +549,8 @@
     'opt.themeAccentPick': 'Pick a colour',
     'opt.themeAccentReset': 'Back to the colour scheme',
     'opt.themePreview': 'Preview',
+    'opt.syncSettings': 'Sync settings & rules',
+    'opt.syncSettingsHint': 'Sync preferences, excluded sites, and custom rules via your browser account (history & fingerprints stay local)',
     'opt.preset.indigo': 'Indigo',
     'opt.preset.teal': 'Teal',
     'opt.preset.emerald': 'Emerald',
@@ -609,7 +618,7 @@
     'opt.dlSubfolder': 'Save into subfolder',
     'opt.dlSubfolderHint': 'Leave empty to save straight into the downloads folder. Variables: <code>{host}</code> site · <code>{date}</code> date · <code>{index}</code> index. E.g. <code>{host}</code> → one folder per site; <code>{date}/{host}</code> → by date, then by site',
     'opt.dlSubfolderPh': 'Empty = downloads root',
-    'opt.dlPreview': 'Live preview: ',
+    'opt.dlPreview': 'Live preview: {path}',
     'opt.dlBatchPrefix': 'Number-prefix batch downloads',
     'opt.dlBatchPrefixHint': 'Filenames become <code>001_photo.jpg</code> so the download order is kept',
 
@@ -821,6 +830,11 @@
     'pop.copyUrls': 'Copy selected URLs',
     'pop.copyMd': 'Copy Markdown',
     'pop.copiedList': 'Copied {n} items to clipboard',
+    'pop.blockSite': 'Block hover on site',
+    'pop.unblockSite': 'Unblock site',
+    'pop.siteBlocked': 'Added {host} to excluded sites',
+    'pop.siteUnblocked': 'Removed {host} from excluded sites',
+    'pop.debugRule': 'Rule debugger',
 
     /* ---- gallery: copy built in JS (toasts / empty states / cards / progress / export) ---- */
     'pop.titleGallery': 'ImageHunter · Gallery',

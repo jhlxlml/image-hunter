@@ -1063,6 +1063,13 @@
     $('btnTest').addEventListener('click', runTest);
     $('testUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') runTest(); });
 
+    const prefillTest = new URLSearchParams(location.search).get('testUrl');
+    if (prefillTest && $('testUrl')) {
+      $('testUrl').value = prefillTest;
+      runTest();
+      try { $('testUrl').scrollIntoView({ block: 'center' }); } catch (e) { /* ignore */ }
+    }
+
     await refreshStats();
 
     // 其他页面改了设置时同步

@@ -1144,6 +1144,36 @@
         const next = pop.hidden;
         pop.hidden = !next;
         $('btnSaveOpts').setAttribute('aria-expanded', next ? 'true' : 'false');
+        if (next) syncSiteBlockBtn();
+      });
+    }
+    if ($('btnToggleSiteBlock')) {
+      $('btnToggleSiteBlock').addEventListener('click', async () => {
+        const host = U.rawHost(state.pageUrl);
+        if (!host) return;
+        const s = Store.getSettings();
+        const cur = Array.isArray(s.blockedHosts) ? s.blockedHosts.slice() : [];
+        const blocked = U.isHostBlocked(state.pageUrl, cur);
+        const nextList = blocked
+          ? cur.filter((p) => !U.hostMatches(host, p))
+          : cur.concat([host]);
+        await Store.updateSettings({ blockedHosts: nextList });
+        syncSiteBlockBtn();
+        toast(blocked ? t('pop.siteUnblocked', { host }) : t('pop.siteBlocked', { host }), 'ok');
+      });
+    }
+    if ($('btnDebugRule')) {
+      $('btnDebugRule').addEventListener('click', () => {
+        const target = state.all.find((c) => state.selected.has(c.id)) || state.filtered[0] || state.all[0];
+        const q = target && target.url ? '?testUrl=' + encodeURIComponent(target.url) : '';
+        const url = U.extUrl('options/options.html' + q + '#secRules');
+        try {
+          if (chrome && chrome.tabs && typeof chrome.tabs.create === 'function') {
+            chrome.tabs.create({ url });
+            return;
+          }
+        } catch (e) { /* ignore */ }
+        window.open(url, '_blank');
       });
     }
     if ($('btnTempOptsReset')) {
@@ -2663,6 +2693,15 @@
 
     card.appendChild(meta);
     return card;
+  }
+
+  function syncSiteBlockBtn() {
+    const btn = $('btnToggleSiteBlock');
+    if (!btn) return;
+    if (!U.isHttpUrl(state.pageUrl)) { btn.hidden = true; return; }
+    btn.hidden = false;
+    const blocked = U.isHostBlocked(state.pageUrl, Store.getSettings().blockedHosts || []);
+    btn.textContent = blocked ? t('pop.unblockSite') : t('pop.blockSite');
   }
 
   function syncSelectionUI() {
