@@ -374,6 +374,7 @@ function progressPayload() {
     skipped: job.skipped,
     remaining: queue.length,
     active: activeCount,
+    failedUrls: job.status !== 'running' ? lastFailedItems.map((x) => x.url) : [],
     recent: recentLog.slice(0, 12)
   };
 }
@@ -460,6 +461,12 @@ async function pump() {
     if (job && job.status === 'running' && !queue.length) {
       job.status = 'done';
       job.finishedAt = Date.now();
+      if (job.total > 1 && typeof chrome !== 'undefined' && chrome.action && typeof chrome.action.setBadgeText === 'function') {
+        try {
+          chrome.action.setBadgeText({ text: job.failed > 0 ? '!' + job.failed : '✓' });
+          chrome.action.setBadgeBackgroundColor({ color: job.failed > 0 ? '#dc2626' : '#16a34a' });
+        } catch (e) { /* ignore */ }
+      }
     }
     broadcastProgress();
     broadcast({ type: MSG.PROGRESS, payload: progressPayload() });

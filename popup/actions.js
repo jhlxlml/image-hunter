@@ -28,6 +28,7 @@
 
     let progressTimer = null;
     let lastProgressStatus = 'idle';
+    let lastFailedUrls = [];
     let zipPacking = false;
     let zipCancelled = false;
 
@@ -396,10 +397,13 @@
       $('progressText').textContent = parts.join(' · ');
 
       if (p.status !== 'running') {
+        lastFailedUrls = Array.isArray(p.failedUrls) ? p.failedUrls : [];
         const folderBtn = $('btnOpenFolder');
         if (folderBtn) folderBtn.hidden = (p.done || 0) === 0;
         const retryBtn = $('btnRetryFailed');
         if (retryBtn) retryBtn.hidden = !(p.failed > 0);
+        const expFailBtn = $('btnExportFailed');
+        if (expFailBtn) expFailBtn.hidden = !(p.failed > 0 && lastFailedUrls.length > 0);
         clearTimeout(progressTimer);
         progressTimer = setTimeout(() => { $('progress').hidden = true; }, p.failed > 0 ? 12000 : 4000);
       } else {
@@ -407,7 +411,16 @@
         if (folderBtn) folderBtn.hidden = true;
         const retryBtn = $('btnRetryFailed');
         if (retryBtn) retryBtn.hidden = true;
+        const expFailBtn = $('btnExportFailed');
+        if (expFailBtn) expFailBtn.hidden = true;
       }
+    }
+
+    function exportFailedUrls() {
+      if (!lastFailedUrls.length) return;
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      U.downloadText('failed-urls_' + stamp + '.txt', lastFailedUrls.join('\n'), 'text/plain;charset=utf-8');
+      toast(t('pop.exportedFailed', { n: lastFailedUrls.length }), 'ok');
     }
 
     async function retryFailed() {
@@ -491,7 +504,7 @@
 
     return {
       probeSizes, saveSelected, saveSelectedZip, renderProgress, exportList,
-      retryFailed, copySelectedList,
+      retryFailed, exportFailedUrls, copySelectedList,
       isZipPacking: () => zipPacking,
       cancelZip: () => { zipCancelled = true; }
     };

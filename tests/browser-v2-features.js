@@ -84,6 +84,22 @@ async function waitTotal(page, n, budgetMs) {
     await optPage.selectOption('[data-key="convertFormat"]', 'keep');
     await optPage.fill('[data-key="subfolder"]', '');
     await optPage.dispatchEvent('[data-key="subfolder"]', 'change');
+
+    // 插入常用规则模板
+    const beforeRules = await optPage.locator('#customRules .rule').count();
+    await optPage.selectOption('#rulePresetSel', 'strip-query');
+    await sleep(250);
+    const afterRules = await optPage.locator('#customRules .rule').count();
+    check(afterRules === beforeRules + 1, '选择常用规则模板后自动插入一条自定义规则', beforeRules + ' -> ' + afterRules);
+    const delBtn = optPage.locator('#customRules .rule').last().locator('button');
+    if (await delBtn.count()) await delBtn.click();
+    await sleep(200);
+
+    // ?testUrl= 自动预填规则调试框
+    await optPage.goto('chrome-extension://' + extId + '/options/options.html?testUrl=' + encodeURIComponent('https://blog.x.com/wp-content/uploads/hero-800x600.jpg'), { waitUntil: 'domcontentloaded' });
+    await sleep(250);
+    const prefilled = await optPage.$eval('#testUrl', (el) => el.value);
+    check(prefilled.includes('hero-800x600.jpg'), '带 ?testUrl= 打开设置页时自动预填规则调试框', prefilled);
     await optPage.close();
 
     /* === 2. 图库：按站点分组 / 视觉去重 / 临时覆写面板 / 灯箱旋转 === */
@@ -124,6 +140,15 @@ async function waitTotal(page, n, budgetMs) {
     await dedupeBtn.click();
     await sleep(200);
 
+    // 切换完整比例视图
+    const containBtn = gal.locator('#flagChips .chip', { hasText: '完整比例视图' });
+    await containBtn.click();
+    await sleep(200);
+    const hasContainClass = await gal.evaluate(() => document.body.classList.contains('view-contain'));
+    check(hasContainClass === true, '开启完整比例视图后 body 加上 view-contain 类');
+    await containBtn.click();
+    await sleep(150);
+
     // 临时覆写与复制按钮联动
     await gal.click('#btnSaveOpts');
     await sleep(150);
@@ -131,6 +156,15 @@ async function waitTotal(page, n, budgetMs) {
     check(popVisible, '点击「选项」展开临时覆写与复制面板');
     const copyDisabledBefore = await gal.$eval('#btnCopyUrls', (el) => el.disabled);
     check(copyDisabledBefore === true, '未勾选图片时复制直链按钮处于禁用态');
+
+    // 快捷屏蔽/取消屏蔽当前站点
+    const blockTxt1 = await gal.$eval('#btnToggleSiteBlock', (el) => el.textContent || '');
+    await gal.click('#btnToggleSiteBlock');
+    await sleep(250);
+    const blockTxt2 = await gal.$eval('#btnToggleSiteBlock', (el) => el.textContent || '');
+    check(blockTxt1 !== blockTxt2 && blockTxt2.includes('取消屏蔽'), '点击「屏蔽此站悬停」切换当前站点排除状态', blockTxt1 + ' -> ' + blockTxt2);
+    await gal.click('#btnToggleSiteBlock');
+    await sleep(200);
 
     await gal.click('#btnSelectAll');
     await sleep(150);
@@ -159,6 +193,21 @@ async function waitTotal(page, n, budgetMs) {
       return '';
     });
     check(transformStr.includes('rotate(90deg)'), '点击旋转后图片应用 rotate(90deg)', transformStr);
+
+    // 快捷键 R 再转 90° + F 水平翻转
+    await gal.keyboard.press('r');
+    await gal.keyboard.press('f');
+    await sleep(150);
+    const transformAfterRF = await gal.evaluate(() => {
+      const hosts = Array.from(document.querySelectorAll('[data-ih-host]'));
+      for (const h of hosts) {
+        const img = h.shadowRoot && h.shadowRoot.querySelector('.ih-lb-img');
+        if (img) return img.style.transform || '';
+      }
+      return '';
+    });
+    check(transformAfterRF.includes('rotate(180deg)') && transformAfterRF.includes('scaleX(-1)'),
+      '灯箱快捷键 R 旋转与 F 水平翻转生效', transformAfterRF);
 
     await gal.close();
     await webPage.close();

@@ -217,6 +217,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       // 图库页自报家门，后台据此记住它的标签页 id（复用标签页 + 避免重复打开）
       const gid = sender && sender.tab ? sender.tab.id : null;
       if (gid != null) galleryTabId = gid;
+      try {
+        if (chrome.action && typeof chrome.action.setBadgeText === 'function') {
+          chrome.action.setBadgeText({ text: '' });
+        }
+      } catch (e) { /* ignore */ }
       sendResponse({ ok: true });
       return true;
     }

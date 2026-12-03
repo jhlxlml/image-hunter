@@ -1060,6 +1060,25 @@
       renderRules();
     });
 
+    const RULE_PRESETS = {
+      'strip-query': { pattern: '\\?.*$', flags: 'i', replace: '' },
+      'thumb-orig': { pattern: '/thumb(?:nail)?s?/', flags: 'i', replace: '/orig/' },
+      'size-suffix': { pattern: '-\\d{2,4}x\\d{2,4}(?=\\.(?:jpe?g|png|webp)$)', flags: 'i', replace: '' },
+      'webp-jpg': { pattern: '@[^?#]+$', flags: 'i', replace: '' }
+    };
+    if ($('rulePresetSel')) {
+      $('rulePresetSel').addEventListener('change', async (e) => {
+        const key = e.target.value;
+        e.target.value = '';
+        const tpl = RULE_PRESETS[key];
+        if (!tpl) return;
+        const list = (settings.customRules || []).slice();
+        list.push(Object.assign({}, tpl));
+        await persist({ customRules: list });
+        renderRules();
+      });
+    }
+
     $('btnTest').addEventListener('click', runTest);
     $('testUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') runTest(); });
 

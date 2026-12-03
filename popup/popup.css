@@ -1184,6 +1184,9 @@ body.ih-selecting * {
 
 .card:hover .thumb img { transform: scale(1.05); }
 
+body.view-contain .card .thumb img { object-fit: contain; }
+body.view-contain .card:hover .thumb img { transform: scale(1.02); }
+
 /* 勾选圈 */
 .card .pick {
   position: absolute;

@@ -179,7 +179,8 @@
     maxOnly: false,
     onlySelected: false,
     groupByHost: false,
-    dedupeVisual: false
+    dedupeVisual: false,
+    containView: false
   };
 
   /** 合法的排序维度 / 方向。改这里就要同步改设置页那个 select 的 option 值。 */
@@ -706,7 +707,8 @@
     { key: 'maxOnly', i18n: 'pop.swMaxOnly' },
     { key: 'onlySelected', i18n: 'pop.swSelected' },
     { key: 'groupByHost', i18n: 'pop.swGroupHost' },
-    { key: 'dedupeVisual', i18n: 'pop.swDedupeVisual' }
+    { key: 'dedupeVisual', i18n: 'pop.swDedupeVisual' },
+    { key: 'containView', i18n: 'pop.swContainView' }
   ];
 
   /** 渲染一组单选 chips。current 决定高亮项，onPick 里再决定是否重排列表 */
@@ -1136,6 +1138,12 @@
       $('btnRetryFailed').addEventListener('click', () => {
         const act = getActions();
         if (act && act.retryFailed) act.retryFailed();
+      });
+    }
+    if ($('btnExportFailed')) {
+      $('btnExportFailed').addEventListener('click', () => {
+        const act = getActions();
+        if (act && act.exportFailedUrls) act.exportFailedUrls();
       });
     }
     if ($('btnSaveOpts') && $('saveOptsPop')) {
@@ -1968,6 +1976,7 @@
     }
 
     state.filtered = list;
+    document.body.classList.toggle('view-contain', !!filters.containView);
 
     // 不在筛选结果里的图片 → 取消勾选（排序变化时集合不变，这里自然是空操作）
     pruneSelection(opts);

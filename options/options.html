@@ -238,6 +238,13 @@
         <div class="rules" id="customRules"></div>
         <div class="rules-actions">
           <button class="btn" id="btnAddRule" data-i18n="opt.rulesAdd">+ 添加规则</button>
+          <select class="sel" id="rulePresetSel" data-i18n-aria="opt.rulesPresetAria" aria-label="插入常用规则模板">
+            <option value="" data-i18n="opt.rulesPresetPh">插入常用模板…</option>
+            <option value="strip-query" data-i18n="opt.rulesPresetQuery">去掉 ? 后所有查询参数</option>
+            <option value="thumb-orig" data-i18n="opt.rulesPresetThumb">路径 /thumb/ → /orig/</option>
+            <option value="size-suffix" data-i18n="opt.rulesPresetSuffix">去掉 -WxH 尺寸后缀</option>
+            <option value="webp-jpg" data-i18n="opt.rulesPresetWebp">去掉 @…webp 后缀</option>
+          </select>
           <button class="btn ghost" id="btnExportRules" data-i18n="opt.rulesExport">导出规则</button>
           <button class="btn ghost" id="btnImportRules" data-i18n="opt.rulesImport">导入规则</button>
           <input type="file" id="importRulesFile" accept=".json,application/json" hidden>
