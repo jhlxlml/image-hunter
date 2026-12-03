@@ -89,6 +89,18 @@
       + '<path d="m11.5 9.5 2-2"/>'
       + '<path d="m8.5 6.5 2-2"/>'
       + '<path d="m17.5 15.5 2-2"/>',
+    'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/>'
+      + '<rect width="7" height="7" x="14" y="3" rx="1"/>'
+      + '<rect width="7" height="7" x="14" y="14" rx="1"/>'
+      + '<rect width="7" height="7" x="3" y="14" rx="1"/>',
+    'maximize-2': '<path d="M15 3h6v6"/>'
+      + '<path d="m21 3-7 7"/>'
+      + '<path d="m3 21 7-7"/>'
+      + '<path d="M9 21H3v-6"/>',
+    'layout-dashboard': '<rect width="7" height="9" x="3" y="3" rx="1"/>'
+      + '<rect width="7" height="5" x="14" y="3" rx="1"/>'
+      + '<rect width="7" height="9" x="14" y="12" rx="1"/>'
+      + '<rect width="7" height="5" x="3" y="16" rx="1"/>',
     /* ---- 卡片与底栏 ---- */
     'check': '<path d="M20 6 9 17l-5-5"/>',
     'zoom-in': '<circle cx="11" cy="11" r="8"/>'

@@ -365,7 +365,9 @@
     'pop.swSelected': '仅看已选',
     'pop.swGroupHost': '按站点分组',
     'pop.swDedupeVisual': '合并相似图',
-    'pop.swContainView': '完整比例视图',
+    'pop.viewGridTitle': '视图：整齐网格（点击切换：完整比例 / 瀑布流）',
+    'pop.viewContainTitle': '视图：完整比例（点击切换：瀑布流 / 整齐网格）',
+    'pop.viewMasonryTitle': '视图：瀑布流（点击切换：整齐网格 / 完整比例）',
 
     'pop.sliderOverridden': '当前由上方档位（≥ {n}px）决定；拖动这里会切回滑条',
     'pop.filtersReset': '已重置全部筛选条件',
@@ -882,7 +884,9 @@
     'pop.swSelected': 'Selected only',
     'pop.swGroupHost': 'Group by site',
     'pop.swDedupeVisual': 'Dedupe similar',
-    'pop.swContainView': 'Contain aspect view',
+    'pop.viewGridTitle': 'View: Grid (click for Contain / Masonry)',
+    'pop.viewContainTitle': 'View: Contain aspect (click for Masonry / Grid)',
+    'pop.viewMasonryTitle': 'View: Masonry (click for Grid / Contain)',
 
     'pop.sliderOverridden': 'Currently set by the preset above (≥ {n}px); dragging here switches back to the slider',
     'pop.filtersReset': 'All filters reset',

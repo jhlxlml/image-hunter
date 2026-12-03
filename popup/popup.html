@@ -339,6 +339,19 @@
              chips 判宽度、滑条判较短边，互斥且档位优先（见 popup.js applyFilters）。
              放在这里是因为工具行右侧本来就有大片空档，滑条塞进去不占额外的行高；
              而筛选条里「尺寸」这一格只剩 chips，和别的 fg 一样高，整条筛选栏更齐。 -->
+        <button class="icon-btn view-mode-btn" id="btnViewMode" type="button" data-mode="grid"
+                title="视图：整齐网格（点击切换：完整比例 / 瀑布流）"
+                aria-label="视图：整齐网格">
+          <svg class="ic" data-lucide="layout-grid" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true">
+            <rect width="7" height="7" x="3" y="3" rx="1"/>
+            <rect width="7" height="7" x="14" y="3" rx="1"/>
+            <rect width="7" height="7" x="14" y="14" rx="1"/>
+            <rect width="7" height="7" x="3" y="14" rx="1"/>
+          </svg>
+        </button>
+
         <div class="size-slider" id="sizeSliderRow" data-i18n-title="pop.sizeSliderTitle"
              title="最小图片尺寸（按短边过滤）">
           <span class="ss-ico" aria-hidden="true">

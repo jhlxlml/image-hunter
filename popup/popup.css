@@ -414,6 +414,7 @@ body.mode-panel .logo { width: 26px; height: 26px; border-radius: 8px; }
   /* 换行之后 .size-slider 的 margin-left:auto 会把它推到第二排最右，
      但它上面一行可能还留着半行空白 —— 用 order 把它钉在最后，
      并且不许它把上面那行「拉长」。 */
+  .view-mode-btn { order: 98; margin-left: 0; }
   .size-slider { order: 99; }
 }
 
@@ -746,9 +747,27 @@ body.mode-panel .logo { width: 26px; height: 26px; border-radius: 8px; }
    刻意把 range 做得像设置页那把（4px 轨道 + 13px 圆钮），但整体压小一档 ——
    这里是图库顶栏，不该出现一个「大控件」压住别的按钮。
    margin-left:auto 把它顶到最右；工具行左侧那组动作仍靠左，两边各自成组。 */
-.size-slider {
+.view-mode-btn {
   flex: 0 0 auto;
   margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.view-mode-btn:hover,
+.view-mode-btn[data-mode="contain"],
+.view-mode-btn[data-mode="masonry"] {
+  border-color: var(--primary-soft-2);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.size-slider {
+  flex: 0 0 auto;
+  margin-left: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1186,6 +1205,36 @@ body.ih-selecting * {
 
 body.view-contain .card .thumb img { object-fit: contain; }
 body.view-contain .card:hover .thumb img { transform: scale(1.02); }
+
+body.view-masonry .grid {
+  display: block;
+  column-width: 148px;
+  column-gap: 10px;
+}
+body.mode-panel.view-masonry .grid {
+  column-width: 122px;
+  column-gap: 8px;
+}
+body.view-masonry .grid-group-hd {
+  column-span: all;
+  margin-bottom: 10px;
+}
+body.view-masonry .card {
+  display: inline-block;
+  width: 100%;
+  break-inside: avoid;
+  margin-bottom: 10px;
+}
+body.mode-panel.view-masonry .card { margin-bottom: 8px; }
+body.view-masonry .card .thumb {
+  aspect-ratio: auto;
+  height: auto;
+}
+body.view-masonry .card .thumb img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
 
 /* 勾选圈 */
 .card .pick {
@@ -1704,7 +1753,8 @@ body.mode-panel .fg-label { font-size: 10.5px; padding-top: 5px; }
 /* 面板只有 ~340px 宽，滑条不可能和左边那排按钮挤在同一行 ——
    让它整条换到下一行、吃满宽度：轨道变长、精度变好，
    左右边缘也和上下的控件对齐。margin-left:auto 在整行时无意义，清掉。 */
-body.mode-panel .size-slider { flex: 1 1 100%; margin-left: 0; }
+body.mode-panel .view-mode-btn { margin-left: 0; order: 98; }
+body.mode-panel .size-slider { flex: 1 1 100%; margin-left: 0; order: 99; }
 body.mode-panel .size-slider input[type="range"] { flex: 1 1 auto; width: auto; min-width: 0; }
 body.mode-panel .size-slider output { min-width: 50px; font-size: 10.5px; }
 body.mode-panel .pill { padding: 0 9px; gap: 5px; }

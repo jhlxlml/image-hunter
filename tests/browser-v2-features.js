@@ -140,14 +140,19 @@ async function waitTotal(page, n, budgetMs) {
     await dedupeBtn.click();
     await sleep(200);
 
-    // 切换完整比例视图
-    const containBtn = gal.locator('#flagChips .chip', { hasText: '完整比例视图' });
-    await containBtn.click();
-    await sleep(200);
-    const hasContainClass = await gal.evaluate(() => document.body.classList.contains('view-contain'));
-    check(hasContainClass === true, '开启完整比例视图后 body 加上 view-contain 类');
-    await containBtn.click();
+    // 切换视图模式图标（grid -> contain -> masonry -> grid）
+    await gal.click('#btnViewMode');
     await sleep(150);
+    const hasContainClass = await gal.evaluate(() => document.body.classList.contains('view-contain'));
+    check(hasContainClass === true, '点击视图切换图标进入完整比例视图（view-contain）');
+    await gal.click('#btnViewMode');
+    await sleep(150);
+    const hasMasonryClass = await gal.evaluate(() => document.body.classList.contains('view-masonry'));
+    check(hasMasonryClass === true, '再次点击视图切换图标进入瀑布流视图（view-masonry）');
+    await gal.click('#btnViewMode');
+    await sleep(150);
+    const backToGrid = await gal.evaluate(() => !document.body.classList.contains('view-contain') && !document.body.classList.contains('view-masonry'));
+    check(backToGrid === true, '第三次点击视图切换图标回到整齐网格');
 
     // 临时覆写与复制按钮联动
     await gal.click('#btnSaveOpts');

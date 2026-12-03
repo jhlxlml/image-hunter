@@ -180,7 +180,7 @@
     onlySelected: false,
     groupByHost: false,
     dedupeVisual: false,
-    containView: false
+    viewMode: 'grid'
   };
 
   /** 合法的排序维度 / 方向。改这里就要同步改设置页那个 select 的 option 值。 */
@@ -623,6 +623,7 @@
     renderTargets();
     // 排序方向按钮的文案是**按当前方向**拼的，I18n.apply 管不到，得单独重写
     updateSortDirUI();
+    updateViewModeUI();
     // 卡片上的角标、aria-label、底栏统计都嵌着文案 —— 重跑一遍才会换语言
     if (state.all.length) applyFilters();
     else updateStats();
@@ -707,8 +708,7 @@
     { key: 'maxOnly', i18n: 'pop.swMaxOnly' },
     { key: 'onlySelected', i18n: 'pop.swSelected' },
     { key: 'groupByHost', i18n: 'pop.swGroupHost' },
-    { key: 'dedupeVisual', i18n: 'pop.swDedupeVisual' },
-    { key: 'containView', i18n: 'pop.swContainView' }
+    { key: 'dedupeVisual', i18n: 'pop.swDedupeVisual' }
   ];
 
   /** 渲染一组单选 chips。current 决定高亮项，onPick 里再决定是否重排列表 */
@@ -1018,6 +1018,30 @@
     btn.dataset.dir = filters.sortDir;
   }
 
+  const VIEW_MODES = ['grid', 'contain', 'masonry'];
+  const VIEW_ICONS = { grid: 'layout-grid', contain: 'maximize-2', masonry: 'layout-dashboard' };
+  const VIEW_TITLE_KEYS = {
+    grid: 'pop.viewGridTitle',
+    contain: 'pop.viewContainTitle',
+    masonry: 'pop.viewMasonryTitle'
+  };
+
+  function updateViewModeUI() {
+    const mode = VIEW_MODES.indexOf(filters.viewMode) >= 0 ? filters.viewMode : 'grid';
+    filters.viewMode = mode;
+    document.body.classList.toggle('view-contain', mode === 'contain');
+    document.body.classList.toggle('view-masonry', mode === 'masonry');
+    const btn = $('btnViewMode');
+    if (btn) {
+      btn.dataset.mode = mode;
+      btn.innerHTML = U.icon(VIEW_ICONS[mode]);
+      const label = t(VIEW_TITLE_KEYS[mode]);
+      btn.setAttribute('title', label);
+      btn.setAttribute('aria-label', label);
+    }
+    invalidateMarqueeGeom();
+  }
+
   /**
    * 用设置里的「默认排序」初始化排序控件。
    *
@@ -1061,6 +1085,15 @@
       // 方向只体现在图标旋转上，太轻；补一句播报给读屏器（也是可见 toast）
       toast(t(filters.sortDir === 'asc' ? 'pop.sortAsc' : 'pop.sortDesc'));
     });
+
+    if ($('btnViewMode')) {
+      $('btnViewMode').addEventListener('click', () => {
+        const idx = VIEW_MODES.indexOf(filters.viewMode);
+        filters.viewMode = VIEW_MODES[(idx + 1) % VIEW_MODES.length];
+        updateViewModeUI();
+        toast(t(VIEW_TITLE_KEYS[filters.viewMode]));
+      });
+    }
 
     const search = $('search');
     search.addEventListener('input', U.debounce(() => {
@@ -1976,7 +2009,6 @@
     }
 
     state.filtered = list;
-    document.body.classList.toggle('view-contain', !!filters.containView);
 
     // 不在筛选结果里的图片 → 取消勾选（排序变化时集合不变，这里自然是空操作）
     pruneSelection(opts);
